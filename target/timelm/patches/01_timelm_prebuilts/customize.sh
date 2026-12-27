@@ -16,6 +16,7 @@ ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/etc/init/init.timelm.sim.rc" 0 
 ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/etc/permissions/com.lge.camerasolution.xml" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/etc/permissions/privapp-permissions-lge-audio.xml" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/etc/sysconfig/lge_camera_hiddenapi_whitelist.xml" 0 0 644 "u:object_r:system_file:s0"
+SET_METADATA "system" "system/csc" 0 0 755 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/csc/imsupdate.json" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/framework/com.lge.camerasolution.jar" 0 0 644 "u:object_r:system_file:s0"
 
@@ -24,7 +25,8 @@ while IFS= read -r lib; do
 done < <(find "$PREBUILT_DIR/system/lib64" -maxdepth 1 -type f -name "*.so" | sort)
 
 for app in QuadDACPanel LGEAISound LgeResourcesPort LGCameraSolution; do
-    ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/priv-app/$app" 0 0 755 "u:object_r:system_file:s0"
+    SET_METADATA "system" "system/priv-app/$app" 0 0 755 "u:object_r:system_file:s0"
+    ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/priv-app/$app/$app.apk" 0 0 644 "u:object_r:system_file:s0"
 done
 
 # Product LG Camera app, configs, permissions & timelm RRO
@@ -32,6 +34,7 @@ ADD_TO_WORK_DIR "$PREBUILT_DIR" "product" "etc/camera_config.xml" 0 0 644 "u:obj
 ADD_TO_WORK_DIR "$PREBUILT_DIR" "product" "etc/solution_config.xml" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$PREBUILT_DIR" "product" "etc/permissions/privapp-permissions-lg-camera.xml" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$PREBUILT_DIR" "product" "overlay/framework-res__auto_generated_rro_product.apk" 0 0 644 "u:object_r:system_file:s0"
+SET_METADATA "product" "priv-app/LGCameraApp" 0 0 755 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$PREBUILT_DIR" "product" "priv-app/LGCameraApp/LGCameraApp.apk" 0 0 644 "u:object_r:system_file:s0"
 
 # system_ext camera configs & LGE VINTF compatibility matrix
