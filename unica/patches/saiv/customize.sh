@@ -1,3 +1,8 @@
+if ${TARGET_IS_NON_SAMSUNG:-false}; then
+    LOG "\033[0;33m! Non-Samsung target, skipping saiv\033[0m"
+    return 0
+fi
+
 SOURCE_FIRMWARE_PATH="$(cut -d "/" -f 1 -s <<< "$SOURCE_FIRMWARE")_$(cut -d "/" -f 2 -s <<< "$SOURCE_FIRMWARE")"
 TARGET_FIRMWARE_PATH="$(cut -d "/" -f 1 -s <<< "$TARGET_FIRMWARE")_$(cut -d "/" -f 2 -s <<< "$TARGET_FIRMWARE")"
 

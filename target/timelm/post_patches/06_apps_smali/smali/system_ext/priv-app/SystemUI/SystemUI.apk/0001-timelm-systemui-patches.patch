@@ -1,0 +1,79 @@
+From: timelm-port
+Subject: [PATCH] 0001-timelm-systemui-patches
+
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridKt$SpannableGrid$18$1.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridKt$SpannableGrid$18$1.smali
+index 973cff8..938f51f 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridKt$SpannableGrid$18$1.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/base/spannablegrid/SpannableGridKt$SpannableGrid$18$1.smali
+@@ -218,6 +218,10 @@
+ 
+     mul-float/2addr v10, v8
+ 
++    const v3, 0x3f266666    # 0.65f
++
++    mul-float/2addr v10, v3
++
+     move/from16 p2, v5
+ 
+     new-instance v5, Lkotlin/jvm/internal/Ref$IntRef;
+diff --git a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/QuickTileKt.smali b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/QuickTileKt.smali
+index 2940fc5..1ad10b5 100644
+--- a/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/QuickTileKt.smali
++++ b/smali_classes3/com/android/systemui/samsung/quicksetting/ui/tiles/QuickTileKt.smali
+@@ -3083,6 +3083,10 @@
+ 
+     mul-float/2addr v2, v4
+ 
++    const v7, 0x3f4ccccd    # 0.8f
++
++    mul-float/2addr v2, v7
++
+     invoke-static {v2}, Landroidx/compose/ui/unit/Dp;->constructor-impl(F)F
+ 
+     move-result v2
+@@ -3312,6 +3316,10 @@
+ 
+     move-result v2
+ 
++    const v8, 0x3f4ccccd    # 0.8f
++
++    mul-float/2addr v2, v8
++
+     sub-float v2, p1, v2
+ 
+     invoke-static {v2}, Landroidx/compose/ui/unit/Dp;->constructor-impl(F)F
+diff --git a/smali_classes3/com/android/systemui/statusbar/phone/KeyguardSecBottomAreaView$bindToViews$1$1$1$1.smali b/smali_classes3/com/android/systemui/statusbar/phone/KeyguardSecBottomAreaView$bindToViews$1$1$1$1.smali
+index caf3259..c56bb9d 100644
+--- a/smali_classes3/com/android/systemui/statusbar/phone/KeyguardSecBottomAreaView$bindToViews$1$1$1$1.smali
++++ b/smali_classes3/com/android/systemui/statusbar/phone/KeyguardSecBottomAreaView$bindToViews$1$1$1$1.smali
+@@ -220,7 +220,7 @@
+ 
+     invoke-virtual {v1, v3}, Landroid/widget/FrameLayout$LayoutParams;->setMarginEnd(I)V
+ 
+-    iget v3, p1, Lcom/android/systemui/statusbar/phone/KeyguardSecBottomAreaView$ConfigurationBasedDimensions;->indicationAreaBottomMargin:I
++    const/16 v3, 0x28
+ 
+     iput v3, v1, Landroid/widget/FrameLayout$LayoutParams;->bottomMargin:I
+ 
+diff --git a/smali_classes4/com/android/systemui/wallpaper/theme/MotionWallpaper.smali b/smali_classes4/com/android/systemui/wallpaper/theme/MotionWallpaper.smali
+index 615c4ef..fc1b713 100644
+--- a/smali_classes4/com/android/systemui/wallpaper/theme/MotionWallpaper.smali
++++ b/smali_classes4/com/android/systemui/wallpaper/theme/MotionWallpaper.smali
+@@ -210,7 +210,7 @@
+ 
+     iput-object p1, p0, Lcom/android/systemui/wallpaper/theme/MotionWallpaper;->mSensorManager:Landroid/hardware/SensorManager;
+ 
+-    const p5, 0x1002b
++    const/4 p5, 0x4
+ 
+     invoke-virtual {p1, p5}, Landroid/hardware/SensorManager;->getDefaultSensor(I)Landroid/hardware/Sensor;
+ 
+@@ -2373,7 +2373,7 @@
+ 
+     move-result v0
+ 
+-    const v2, 0x1002b
++    const/4 v2, 0x4
+ 
+     if-eq v0, v2, :cond_0
+ 

@@ -1,0 +1,22 @@
+####################################
+# from generate-common-build-props
+# These properties identify this partition image.
+####################################
+ro.product.odm_dlkm.brand=lge
+ro.product.odm_dlkm.device=timelm
+ro.product.odm_dlkm.manufacturer=LGE
+ro.product.odm_dlkm.model=LM-V600
+ro.product.odm_dlkm.name=timelm
+ro.odm_dlkm.build.date=Sun Nov 22 15:58:30 UTC 2026
+ro.odm_dlkm.build.date.utc=1795363110
+ro.odm_dlkm.build.fingerprint=lge/timelm/timelm:13/TKQ1.220829.002/2318902104908:user/release-keys
+ro.odm_dlkm.build.id=CP2A.260605.016
+ro.odm_dlkm.build.uuid=JbIzKUn4cqrhKIZG4VM3qSTkSVQVQBzI2_VpLUf_6LI
+ro.odm_dlkm.build.tags=release-keys
+ro.odm_dlkm.build.type=userdebug
+ro.odm_dlkm.build.version.incremental=2932
+ro.odm_dlkm.build.version.release=17
+ro.odm_dlkm.build.version.release_or_codename=17
+ro.odm_dlkm.build.version.sdk=37
+ro.odm_dlkm.build.version.sdk_full=37.0
+# end of file

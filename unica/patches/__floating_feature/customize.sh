@@ -220,9 +220,11 @@ APPLY_CUSTOM_FEATURE()
 }
 # ]
 
-LOG_STEP_IN "- Applying target floating feature config"
-APPLY_TARGET_FEATURE
-LOG_STEP_OUT
+if ! ${TARGET_IS_NON_SAMSUNG:-false}; then
+    LOG_STEP_IN "- Applying target floating feature config"
+    APPLY_TARGET_FEATURE
+    LOG_STEP_OUT
+fi
 
 if [ -f "$SRC_DIR/platform/$TARGET_PLATFORM/sff.sh" ]; then
     LOG_STEP_IN "- Applying custom platform floating feature config"

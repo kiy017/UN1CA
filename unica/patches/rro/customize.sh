@@ -1,3 +1,8 @@
+if ${TARGET_IS_NON_SAMSUNG:-false}; then
+    LOG "\033[0;33m! Non-Samsung target, skipping rro\033[0m"
+    return 0
+fi
+
 SOURCE_PRODUCT_NAME="$(GET_PROP "system" "ro.product.system.name")"
 TARGET_PRODUCT_NAME="$(GET_PROP "vendor" "ro.product.vendor.name")"
 

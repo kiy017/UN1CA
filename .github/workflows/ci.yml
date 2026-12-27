@@ -28,10 +28,23 @@ on:
           - beyond1lte
           - beyond2lte
           - beyondx
+      lge:
+        description: LG devices
+        required: true
+        default: none
+        type: choice
+        options:
+          - none
+          - timelm
       gofile:
         description: Upload the ROM to GoFile
         required: false
         default: true
+        type: boolean
+      pixeldrain:
+        description: Upload the ROM to Pixeldrain
+        required: false
+        default: false
         type: boolean
       huggingface:
         description: Upload the ROM to Hugging Face
@@ -81,6 +94,7 @@ jobs:
         env:
           SM8250: ${{ inputs.sm8250 || 'none' }}
           EXYNOS9820: ${{ inputs.exynos9820 || 'none' }}
+          LGE: ${{ inputs.lge || 'none' }}
         run: |
           targets=()
           case "$SM8250" in
@@ -92,6 +106,10 @@ jobs:
             none) ;;
             all) targets+=(beyond0lte beyond1lte beyond2lte beyondx) ;;
             *) targets+=("$EXYNOS9820") ;;
+          esac
+          case "$LGE" in
+            none) ;;
+            *) targets+=("$LGE") ;;
           esac
           if [ "${#targets[@]}" -eq 0 ] && [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             echo "::error::Select at least one device to build"
@@ -143,6 +161,8 @@ jobs:
             unica
             platform/exynos9820
             platform/sm8250
+            prebuilts/lg/${{ matrix.target }}
+            target/z3q/patches/spen_remove
             target/${{ matrix.target }}
 
       - name: Restore or download prebuilts
@@ -282,6 +302,36 @@ jobs:
             echo "$LINK"
           else
             echo "::warning::GoFile upload failed (HTTP $HTTP_CODE)"
+            head -c 2000 <<< "$RESPONSE"
+            exit 1
+          fi
+
+      - name: Upload to Pixeldrain
+        if: inputs.pixeldrain
+        continue-on-error: true
+        run: |
+          ZIP_FILE=$(find out -maxdepth 1 -type f -name "*.zip" | head -n 1)
+
+          echo "MD5:"
+          md5sum "$ZIP_FILE"
+
+          echo "SHA256:"
+          sha256sum "$ZIP_FILE"
+
+          AUTH_ARGS=()
+          if [ -n "${{ secrets.PIXELDRAIN_API_KEY }}" ]; then
+            AUTH_ARGS=(-u ":${{ secrets.PIXELDRAIN_API_KEY }}")
+          fi
+
+          RESPONSE=$(curl -s -w '\n%{http_code}' "${AUTH_ARGS[@]}" -T "$ZIP_FILE" "https://pixeldrain.com/api/file/$(basename "$ZIP_FILE")")
+          HTTP_CODE=$(tail -n 1 <<< "$RESPONSE")
+          RESPONSE=$(sed '$d' <<< "$RESPONSE")
+
+          if ID=$(jq -er '.id' <<< "$RESPONSE" 2> /dev/null); then
+            echo "Uploaded successfully! Download link:"
+            echo "https://pixeldrain.com/u/$ID"
+          else
+            echo "::warning::Pixeldrain upload failed (HTTP $HTTP_CODE)"
             head -c 2000 <<< "$RESPONSE"
             exit 1
           fi

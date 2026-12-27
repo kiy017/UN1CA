@@ -1,0 +1,3 @@
+name=LG V60 (timelm) framework JAR smali patches
+author=timelm-port
+description=Patches framework.jar, services.jar, and telephony-common.jar for LG V60 hardware and AOSP HAL compatibility.

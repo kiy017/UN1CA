@@ -1,0 +1,11 @@
+<!--
+    Input:
+        hardware/lge/interfaces/hardware/audio/dac/control/2.0/default/vendor.lge.hardware.audio.dac.control@2.0-service.xml
+-->
+<manifest version="9.0" type="device">
+    <hal format="hidl">
+        <name>vendor.lge.hardware.audio.dac.control</name>
+        <transport>hwbinder</transport>
+        <fqname>@2.0::IDacControl/default</fqname>
+    </hal>
+</manifest>

@@ -1,0 +1,32 @@
+From: timelm-port
+Subject: [PATCH] 0001-timelm-epdg-patches
+
+diff --git a/smali/com/sec/epdg/apassist/net/EpdgNetInterfaceManager.smali b/smali/com/sec/epdg/apassist/net/EpdgNetInterfaceManager.smali
+index b4d91df..c85902e 100644
+--- a/smali/com/sec/epdg/apassist/net/EpdgNetInterfaceManager.smali
++++ b/smali/com/sec/epdg/apassist/net/EpdgNetInterfaceManager.smali
+@@ -318,7 +318,7 @@
+ 
+     const-string v0, "ril.data.intfprefix"
+ 
+-    const-string v1, "rmnet"
++    const-string v1, "epdg"
+ 
+     invoke-static {v0, v1}, Landroid/os/SystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+ 
+diff --git a/smali/com/sec/epdg/utils/system/NetManagementEventObserver.smali b/smali/com/sec/epdg/utils/system/NetManagementEventObserver.smali
+index d9e4d7d..619c860 100644
+--- a/smali/com/sec/epdg/utils/system/NetManagementEventObserver.smali
++++ b/smali/com/sec/epdg/utils/system/NetManagementEventObserver.smali
+@@ -115,6 +115,11 @@
+ .method public interfaceLinkStateChanged(Ljava/lang/String;Z)V
+     .locals 1
+ 
++    if-nez p2, :cond_0
++
++    return-void
++
++    :cond_0
+     iget-object v0, p0, Lcom/sec/epdg/utils/system/NetManagementEventObserver;->mHandler:Landroid/os/Handler;
+ 
+     invoke-virtual {p0, p1, p2}, Lcom/sec/epdg/utils/system/NetManagementEventObserver;->getNetInterfaceLinkStatusChangedRunnable(Ljava/lang/String;Z)Lcom/sec/epdg/utils/system/NetManagementEventObserver$NetInterfaceLinkStatusChangedRunnable;

@@ -1,0 +1,45 @@
+# Mirror Qualcomm/AOSP SIM state into Samsung Settings RIL properties
+# Samsung SecSettings (SecSimFeatureProviderImpl, SecSimStatus, SecMobileNetworkPreferenceController)
+# checks ril.ICC_TYPE0 and gsm.sim.currentcardstatus to detect an active SIM.
+
+on property:gsm.sim.state=LOADED
+    setprop ril.ICC_TYPE0 2
+    setprop gsm.sim.currentcardstatus 3
+
+on property:gsm.sim.state=READY
+    setprop ril.ICC_TYPE0 2
+    setprop gsm.sim.currentcardstatus 3
+
+on property:gsm.sim.state=LOADED,ABSENT
+    setprop ril.ICC_TYPE0 2
+    setprop gsm.sim.currentcardstatus 3
+
+on property:gsm.sim.state=READY,ABSENT
+    setprop ril.ICC_TYPE0 2
+    setprop gsm.sim.currentcardstatus 3
+
+on property:gsm.sim.state=LOADED,LOADED
+    setprop ril.ICC_TYPE0 2
+    setprop ril.ICC_TYPE1 2
+    setprop gsm.sim.currentcardstatus 3,3
+
+on property:gsm.sim.state=PIN_REQUIRED
+    setprop ril.ICC_TYPE0 2
+    setprop gsm.sim.currentcardstatus 2
+
+on property:gsm.sim.state=PUK_REQUIRED
+    setprop ril.ICC_TYPE0 2
+    setprop gsm.sim.currentcardstatus 2
+
+on property:gsm.sim.state=ABSENT
+    setprop ril.ICC_TYPE0 0
+    setprop gsm.sim.currentcardstatus 0
+
+on property:gsm.sim.state=ABSENT,ABSENT
+    setprop ril.ICC_TYPE0 0
+    setprop ril.ICC_TYPE1 0
+    setprop gsm.sim.currentcardstatus 0,0
+
+on property:gsm.sim.state=NOT_READY
+    setprop ril.ICC_TYPE0 0
+    setprop gsm.sim.currentcardstatus 0

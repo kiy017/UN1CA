@@ -1,0 +1,104 @@
+# Product FRP block device path (Samsung default /dev/block/persistent fails PersistentDataBlockService)
+SET_PROP "product" "ro.frp.pst" "/dev/block/bootdevice/by-name/frp"
+SET_PROP "product" "ro.product.ab_ota_partitions" "boot,dtbo,odm,product,recovery,system,system_ext,vbmeta,vbmeta_system,vendor"
+
+# system_ext properties
+SET_PROP "system_ext" "ro.sf.lcd_density" "420"
+SET_PROP "system_ext" "ro.fastbootd.available" "true"
+
+# System properties
+SET_PROP "system" "ro.boot.em.model" "LM-V600"
+SET_PROP "system" "dalvik.vm.heapstartsize" "16m"
+SET_PROP "system" "dalvik.vm.heapgrowthlimit" "384m"
+SET_PROP "system" "dalvik.vm.heapsize" "512m"
+SET_PROP "system" "dalvik.vm.heaptargetutilization" "0.75"
+SET_PROP "system" "dalvik.vm.heapminfree" "2m"
+SET_PROP "system" "dalvik.vm.heapmaxfree" "8m"
+SET_PROP "system" "vendor.camera.aux.packagelist" "org.codeaurora.snapcam,org.lineageos.aperture,org.lineageos.aperture.dev,com.lge.camera"
+SET_PROP "system" "persist.vendor.camera.privapp.list" "com.lge.camera"
+SET_PROP "system" "ro.product.lge.audio.4mic" "true"
+SET_PROP "system" "ro.product.lge.hifi_rec_asmr" "true"
+SET_PROP "system" "ro.sf.init.lcd_density" "420"
+SET_PROP "system" "ro.sf.lcd_density" "420"
+SET_PROP "system" "audio.offload.disable" "true"
+SET_PROP "system" "ro.audio.spatializer_enabled" "true"
+SET_PROP "system" "debug.codec2.stop_hal_before_surface" "1"
+SET_PROP "system" "debug.stagefright.ccodec" "4"
+SET_PROP "system" "vendor.display.enable_brightness_drm_prop" "1"
+SET_PROP "system" "ro.product.brand" "samsung"
+SET_PROP "system" "ro.product.manufacturer" "samsung"
+SET_PROP "system" "ro.surface_flinger.use_content_detection_for_refresh_rate" "false"
+SET_PROP "system" "ro.surface_flinger.set_idle_timer_ms" "0"
+SET_PROP "system" "ro.surface_flinger.set_touch_timer_ms" "0"
+SET_PROP "system" "vendor.display.enable_optimize_refresh" "0"
+SET_PROP "system" "vendor.display.disable_content_fps_hint" "1"
+SET_PROP "system" "vendor.display.disable_compositor_tid_hint" "1"
+SET_PROP "system" "persist.config.chimera.enable" "false,false"
+SET_PROP "system" "sys.config.activelaunch_enable" "false"
+SET_PROP "system" "debug.sf.enable_hwc_vds" "0"
+SET_PROP "system" "debug.sf.latch_unsignaled" "1"
+SET_PROP "system" "ro.sys.fw.bg_apps_limit" "128"
+SET_PROP "system" "debug.sf.use_phase_offsets_as_durations" "1"
+SET_PROP "system" "debug.sf.late.sf.duration" "10500000"
+SET_PROP "system" "debug.sf.late.app.duration" "16600000"
+SET_PROP "system" "debug.sf.early.sf.duration" "16600000"
+SET_PROP "system" "debug.sf.early.app.duration" "16600000"
+SET_PROP "system" "debug.sf.earlyGl.sf.duration" "16600000"
+SET_PROP "system" "debug.sf.earlyGl.app.duration" "16600000"
+SET_PROP "system" "ro.slmk.dha_cached_min" "4"
+SET_PROP "system" "ro.slmk.dha_cached_max" "22"
+SET_PROP "system" "ro.slmk.dha_empty_min" "8"
+SET_PROP "system" "ro.slmk.dha_empty_max" "48"
+SET_PROP "system" "ro.slmk.dha_2ndprop_thMB" "8192"
+SET_PROP "system" "ro.slmk.freelimit_val" "13"
+SET_PROP "system" "ro.slmk.2nd.dha_cached_min" "4"
+SET_PROP "system" "ro.slmk.2nd.dha_cached_max" "22"
+SET_PROP "system" "ro.slmk.2nd.dha_empty_min" "8"
+SET_PROP "system" "ro.slmk.2nd.dha_empty_max" "48"
+SET_PROP "system" "ro.slmk.add_bonusEFK" "2"
+SET_PROP "system" "ro.slmk.v_bonusEFK" "175944"
+SET_PROP "system" "ro.slmk.dha_pwhl_key" "540"
+SET_PROP "system" "ro.slmk.custom_sw_limit" "325"
+SET_PROP "system" "ro.slmk.2nd.custom_sw_limit" "325"
+SET_PROP "system" "ro.slmk.psi_medium" "70"
+SET_PROP "system" "ro.slmk.psi_critical" "100"
+SET_PROP "system" "ro.slmk.dha_pwhl_chn_key" "6660"
+SET_PROP "system" "ro.slmk.2nd.dha_pwhl_chn_key" "6660"
+SET_PROP "system" "ro.slmk.base_swaptotal" "2560"
+SET_PROP "system" "ro.slmk.cam_dha_ver" "3"
+SET_PROP "system" "ro.slmk.dha_th_rate" "3.0"
+SET_PROP "system" "ro.slmk.use_bg_keeping_policy" "true"
+
+# Audio Eraser on playback (VoiceBooster) on primary output (timelm plays music on primary, not deep_buffer)
+STAGE_POLICY="$WORK_DIR/system/system/etc/stage_policy.conf"
+if [ -f "$STAGE_POLICY" ] && grep -q "STAGE_EFFECT_VOICE_BOOSTER" "$STAGE_POLICY" && \
+        ! grep -q "STAGE_EFFECT_VOICE_BOOSTER:lazy|STAGE_EFFECT_DOLBY" "$STAGE_POLICY"; then
+    LOG "- Adding VoiceBooster to primary output stages in stage_policy.conf"
+    EVAL "awk '
+        /^primary \\{/ { p = 1 }
+        p && /^\\}/ { p = 0 }
+        p && /^                    prefx STAGE_EFFECT_DOLBY\$/ { sub(/STAGE_EFFECT_DOLBY\$/, \"STAGE_EFFECT_VOICE_BOOSTER:lazy|STAGE_EFFECT_DOLBY\") }
+        { print }
+    ' \"$STAGE_POLICY\" > \"$STAGE_POLICY.tmp\" && mv -f \"$STAGE_POLICY.tmp\" \"$STAGE_POLICY\"" || return 1
+fi
+
+# Enable call screening mode in Samsung audio_policy_configuration_sec.xml
+SEC_AUDIO_POLICY="$WORK_DIR/system/system/etc/audio_policy_configuration_sec.xml"
+if [ -f "$SEC_AUDIO_POLICY" ] && ! grep -q "call_screen_mode_supported=" "$SEC_AUDIO_POLICY" && \
+        [ "$(grep -c "<globalConfiguration " "$SEC_AUDIO_POLICY")" = 1 ]; then
+    LOG "- Enabling call_screen_mode_supported in audio_policy_configuration_sec.xml"
+    sed -i 's|<globalConfiguration |<globalConfiguration call_screen_mode_supported="true" |' "$SEC_AUDIO_POLICY"
+fi
+
+# Create /data/system/.aasa/databases on post-fs-data (fixes SecurityPolicy Setup Wizard crash)
+INIT_SYSFW="$WORK_DIR/system/system/etc/init/init.sysfw.rc"
+if [ -f "$INIT_SYSFW" ] && ! grep -q "/data/system/.aasa/databases" "$INIT_SYSFW"; then
+    LOG "- Adding /data/system/.aasa/databases mkdir to init.sysfw.rc"
+    {
+        echo ""
+        echo "on post-fs-data"
+        echo "    mkdir /data/system/.aasa 0770 system system"
+        echo "    mkdir /data/system/.aasa/databases 0770 system system"
+    } >> "$INIT_SYSFW"
+fi
+unset INIT_SYSFW STAGE_POLICY SEC_AUDIO_POLICY

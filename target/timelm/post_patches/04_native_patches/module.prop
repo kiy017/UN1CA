@@ -1,0 +1,3 @@
+name=LG V60 (timelm) ARM64 native binary patches
+author=timelm-port
+description=Patches libsec-ims.so (SAE VoLTE), vold (exFAT time_offset), libinputflinger.so (touch_dev), libqti-perfd-client_system.so, and eris (liberis_secril.so).

@@ -1,3 +1,8 @@
+if ${TARGET_IS_NON_SAMSUNG:-false}; then
+    LOG "\033[0;33m! Non-Samsung target, skipping stock_blobs\033[0m"
+    return 0
+fi
+
 # [
 MATCH_TARGET_AUDIO_FX_LIB()
 {

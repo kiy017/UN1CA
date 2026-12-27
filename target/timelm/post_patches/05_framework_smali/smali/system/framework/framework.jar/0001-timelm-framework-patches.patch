@@ -1,0 +1,559 @@
+From: timelm-port
+Subject: [PATCH] 0001-timelm-framework-patches
+
+diff --git a/smali_classes2/android/hardware/SensorManager.smali b/smali_classes2/android/hardware/SensorManager.smali
+index aafa9b7..dc9da9f 100644
+--- a/smali_classes2/android/hardware/SensorManager.smali
++++ b/smali_classes2/android/hardware/SensorManager.smali
+@@ -1913,6 +1913,13 @@
+ .method public whitelist getDefaultSensor(I)Landroid/hardware/Sensor;
+     .locals 6
+ 
++    const v0, 0x1002b
++
++    if-ne p1, v0, :cond_0
++
++    const/4 p1, 0x4
++
++    :cond_0
+     invoke-virtual {p0, p1}, Landroid/hardware/SensorManager;->getSensorList(I)Ljava/util/List;
+ 
+     move-result-object v0
+@@ -1921,66 +1928,66 @@
+ 
+     const/16 v2, 0x8
+ 
+-    if-eq p1, v2, :cond_1
++    if-eq p1, v2, :cond_2
+ 
+     const/16 v3, 0x11
+ 
+-    if-eq p1, v3, :cond_1
++    if-eq p1, v3, :cond_2
+ 
+     const/16 v3, 0x16
+ 
+-    if-eq p1, v3, :cond_1
++    if-eq p1, v3, :cond_2
+ 
+     const/16 v3, 0x17
+ 
+-    if-eq p1, v3, :cond_1
++    if-eq p1, v3, :cond_2
+ 
+     const/16 v3, 0x18
+ 
+-    if-eq p1, v3, :cond_1
++    if-eq p1, v3, :cond_2
+ 
+     const/16 v3, 0x19
+ 
+-    if-eq p1, v3, :cond_1
++    if-eq p1, v3, :cond_2
+ 
+     const/16 v3, 0x22
+ 
+-    if-eq p1, v3, :cond_1
++    if-eq p1, v3, :cond_2
+ 
+     const/16 v3, 0x1a
+ 
+-    if-eq p1, v3, :cond_1
++    if-eq p1, v3, :cond_2
+ 
+     const v3, 0x10073
+ 
+-    if-eq p1, v3, :cond_1
++    if-eq p1, v3, :cond_2
+ 
+     const v3, 0x10075    # 9.2E-41f
+ 
+-    if-eq p1, v3, :cond_1
++    if-eq p1, v3, :cond_2
+ 
+     const v3, 0x10076    # 9.2001E-41f
+ 
+-    if-eq p1, v3, :cond_1
++    if-eq p1, v3, :cond_2
+ 
+     const/16 v3, 0x20
+ 
+-    if-eq p1, v3, :cond_1
++    if-eq p1, v3, :cond_2
+ 
+     const/16 v3, 0x24
+ 
+-    if-eq p1, v3, :cond_1
++    if-eq p1, v3, :cond_2
+ 
+-    if-ne p1, v2, :cond_0
++    if-ne p1, v2, :cond_1
+ 
+     goto :goto_0
+ 
+-    :cond_0
++    :cond_1
+     move v3, v1
+ 
+     goto :goto_1
+ 
+-    :cond_1
++    :cond_2
+     :goto_0
+     const/4 v3, 0x1
+ 
+@@ -1989,12 +1996,12 @@
+ 
+     move-result-object v0
+ 
+-    :cond_2
++    :cond_3
+     invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+ 
+     move-result v4
+ 
+-    if-eqz v4, :cond_3
++    if-eqz v4, :cond_4
+ 
+     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+ 
+@@ -2006,14 +2013,14 @@
+ 
+     move-result v5
+ 
+-    if-ne v5, v3, :cond_2
++    if-ne v5, v3, :cond_3
+ 
+     return-object v4
+ 
+-    :cond_3
++    :cond_4
+     const-string v0, "SensorManager"
+ 
+-    if-ne p1, v2, :cond_6
++    if-ne p1, v2, :cond_7
+ 
+     invoke-virtual {p0, v2}, Landroid/hardware/SensorManager;->getSensorList(I)Ljava/util/List;
+ 
+@@ -2023,12 +2030,12 @@
+ 
+     move-result-object p1
+ 
+-    :cond_4
++    :cond_5
+     invoke-interface {p1}, Ljava/util/Iterator;->hasNext()Z
+ 
+     move-result v4
+ 
+-    if-eqz v4, :cond_5
++    if-eqz v4, :cond_6
+ 
+     invoke-interface {p1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+ 
+@@ -2040,7 +2047,7 @@
+ 
+     move-result v5
+ 
+-    if-ne v5, v3, :cond_4
++    if-ne v5, v3, :cond_5
+ 
+     const-string p0, "get Physical proximity"
+ 
+@@ -2048,13 +2055,13 @@
+ 
+     return-object v4
+ 
+-    :cond_5
++    :cond_6
+     move p1, v2
+ 
+-    :cond_6
++    :cond_7
+     const v2, 0x10041
+ 
+-    if-ne p1, v2, :cond_8
++    if-ne p1, v2, :cond_9
+ 
+     const/4 p1, 0x5
+ 
+@@ -2066,12 +2073,12 @@
+ 
+     move-result-object v2
+ 
+-    :cond_7
++    :cond_8
+     invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
+ 
+     move-result v4
+ 
+-    if-eqz v4, :cond_8
++    if-eqz v4, :cond_9
+ 
+     invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+ 
+@@ -2083,7 +2090,7 @@
+ 
+     move-result v5
+ 
+-    if-ne v5, v3, :cond_7
++    if-ne v5, v3, :cond_8
+ 
+     const-string p0, "get light sensor instead of autobrightness"
+ 
+@@ -2091,10 +2098,10 @@
+ 
+     return-object v4
+ 
+-    :cond_8
++    :cond_9
+     const/high16 v2, 0x10000
+ 
+-    if-le p1, v2, :cond_9
++    if-le p1, v2, :cond_a
+ 
+     invoke-virtual {p0, p1}, Landroid/hardware/SensorManager;->getSensorList(I)Ljava/util/List;
+ 
+@@ -2104,7 +2111,7 @@
+ 
+     move-result v2
+ 
+-    if-lez v2, :cond_9
++    if-lez v2, :cond_a
+ 
+     invoke-interface {p0, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
+ 
+@@ -2128,7 +2135,7 @@
+ 
+     return-object p0
+ 
+-    :cond_9
++    :cond_a
+     const/4 p0, 0x0
+ 
+     return-object p0
+@@ -2137,6 +2144,13 @@
+ .method public whitelist getDefaultSensor(IZ)Landroid/hardware/Sensor;
+     .locals 1
+ 
++    const v0, 0x1002b
++
++    if-ne p1, v0, :cond_0
++
++    const/4 p1, 0x4
++
++    :cond_0
+     invoke-virtual {p0, p1}, Landroid/hardware/SensorManager;->getSensorList(I)Ljava/util/List;
+ 
+     move-result-object p0
+@@ -2145,12 +2159,12 @@
+ 
+     move-result-object p0
+ 
+-    :cond_0
++    :cond_1
+     invoke-interface {p0}, Ljava/util/Iterator;->hasNext()Z
+ 
+     move-result p1
+ 
+-    if-eqz p1, :cond_1
++    if-eqz p1, :cond_2
+ 
+     invoke-interface {p0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+ 
+@@ -2162,11 +2176,11 @@
+ 
+     move-result v0
+ 
+-    if-ne v0, p2, :cond_0
++    if-ne v0, p2, :cond_1
+ 
+     return-object p1
+ 
+-    :cond_1
++    :cond_2
+     const/4 p0, 0x0
+ 
+     return-object p0
+diff --git a/smali_classes3/android/opengl/GLLogWrapper.smali b/smali_classes3/android/opengl/GLLogWrapper.smali
+index 969f6a0..ea9bfa2 100644
+--- a/smali_classes3/android/opengl/GLLogWrapper.smali
++++ b/smali_classes3/android/opengl/GLLogWrapper.smali
+@@ -10601,7 +10601,7 @@
+ .method public whitelist glScissor(IIII)V
+     .locals 1
+ 
+-    const-string v0, "glScissor"
++    const-string/jumbo v0, "glScissor"
+ 
+     invoke-direct {p0, v0}, Landroid/opengl/GLLogWrapper;->begin(Ljava/lang/String;)V
+ 
+diff --git a/smali_classes3/android/os/ServiceManager.smali b/smali_classes3/android/os/ServiceManager.smali
+index 602f28a..fc78cd7 100644
+--- a/smali_classes3/android/os/ServiceManager.smali
++++ b/smali_classes3/android/os/ServiceManager.smali
+@@ -825,8 +825,30 @@
+ .end method
+ 
+ .method public static blacklist waitForService(Ljava/lang/String;)Landroid/os/IBinder;
+-    .locals 0
++    .locals 1
++
++    const-string/jumbo v0, "vendor.samsung.hardware.bluetooth.ISehBluetooth/default"
++
++    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    const-string v0, "android.hardware.security.keymint.IRemotelyProvisionedComponent/default"
++
++    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ 
++    move-result v0
++
++    if-eqz v0, :cond_1
++
++    :cond_0
++    const/4 v0, 0x0
++
++    return-object v0
++
++    :cond_1
+     invoke-static {p0}, Landroid/os/ServiceManager;->waitForServiceNative(Ljava/lang/String;)Landroid/os/IBinder;
+ 
+     move-result-object p0
+diff --git a/smali_classes4/android/service/search/ISearchUiService$Stub.smali b/smali_classes4/android/service/search/ISearchUiService$Stub.smali
+index e8e9172..a829539 100644
+--- a/smali_classes4/android/service/search/ISearchUiService$Stub.smali
++++ b/smali_classes4/android/service/search/ISearchUiService$Stub.smali
+@@ -119,10 +119,12 @@
+     return-object p0
+ 
+     :pswitch_5
+-    const-string p0, "onCreateSearchSession"
++    const-string/jumbo p0, "onCreateSearchSession"
+ 
+     return-object p0
+ 
++    nop
++
+     :pswitch_data_0
+     .packed-switch 0x1
+         :pswitch_5
+diff --git a/smali_classes4/android/service/smartspace/ISmartspaceService$Stub.smali b/smali_classes4/android/service/smartspace/ISmartspaceService$Stub.smali
+index 87af69e..21c8b3d 100644
+--- a/smali_classes4/android/service/smartspace/ISmartspaceService$Stub.smali
++++ b/smali_classes4/android/service/smartspace/ISmartspaceService$Stub.smali
+@@ -119,12 +119,10 @@
+     return-object p0
+ 
+     :pswitch_5
+-    const-string p0, "onCreateSmartspaceSession"
++    const-string/jumbo p0, "onCreateSmartspaceSession"
+ 
+     return-object p0
+ 
+-    nop
+-
+     :pswitch_data_0
+     .packed-switch 0x1
+         :pswitch_5
+diff --git a/smali_classes4/android/service/textclassifier/ITextClassifierService$Stub.smali b/smali_classes4/android/service/textclassifier/ITextClassifierService$Stub.smali
+index dea4a49..1ccf712 100644
+--- a/smali_classes4/android/service/textclassifier/ITextClassifierService$Stub.smali
++++ b/smali_classes4/android/service/textclassifier/ITextClassifierService$Stub.smali
+@@ -124,7 +124,7 @@
+     return-object p0
+ 
+     :pswitch_4
+-    const-string p0, "onCreateTextClassificationSession"
++    const-string/jumbo p0, "onCreateTextClassificationSession"
+ 
+     return-object p0
+ 
+@@ -153,6 +153,8 @@
+ 
+     return-object p0
+ 
++    nop
++
+     :pswitch_data_0
+     .packed-switch 0x1
+         :pswitch_9
+diff --git a/smali_classes4/android/service/translation/ITranslationService$Stub.smali b/smali_classes4/android/service/translation/ITranslationService$Stub.smali
+index e74579a..718ae0d 100644
+--- a/smali_classes4/android/service/translation/ITranslationService$Stub.smali
++++ b/smali_classes4/android/service/translation/ITranslationService$Stub.smali
+@@ -109,7 +109,7 @@
+     return-object p0
+ 
+     :cond_1
+-    const-string p0, "onCreateTranslationSession"
++    const-string/jumbo p0, "onCreateTranslationSession"
+ 
+     return-object p0
+ 
+diff --git a/smali_classes4/android/telephony/SignalStrength.smali b/smali_classes4/android/telephony/SignalStrength.smali
+index aa4ba2b..776971a 100644
+--- a/smali_classes4/android/telephony/SignalStrength.smali
++++ b/smali_classes4/android/telephony/SignalStrength.smali
+@@ -1875,6 +1875,12 @@
+ .method public blacklist getVendorLevel()I
+     .locals 3
+ 
++    invoke-virtual {p0}, Landroid/telephony/SignalStrength;->getLevel()I
++
++    move-result v0
++
++    return v0
++
+     iget-object v0, p0, Landroid/telephony/SignalStrength;->mSignalBarInfos:Landroid/telephony/SignalBarInfo;
+ 
+     if-eqz v0, :cond_7
+diff --git a/smali_classes4/android/util/apk/ApkSignatureVerifier.smali b/smali_classes4/android/util/apk/ApkSignatureVerifier.smali
+index 948e45c..90ab7d0 100644
+--- a/smali_classes4/android/util/apk/ApkSignatureVerifier.smali
++++ b/smali_classes4/android/util/apk/ApkSignatureVerifier.smali
+@@ -241,6 +241,87 @@
+     return-object p0
+ .end method
+ 
++.method private static blacklist isTimelmV1Allowed(Ljava/lang/String;)Z
++    .locals 2
++
++    const/4 v0, 0x0
++
++    if-nez p0, :cond_0
++
++    return v0
++
++    :cond_0
++    const-string v1, "/system/priv-app/SecNfc/"
++
++    invoke-virtual {p0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_1
++
++    const-string v1, "/system_ext/priv-app/SystemUI/"
++
++    invoke-virtual {p0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_1
++
++    const-string v1, "/system/priv-app/SecSettings/"
++
++    invoke-virtual {p0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_1
++
++    const-string v1, "/system/priv-app/EpdgService/"
++
++    invoke-virtual {p0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_1
++
++    const-string v1, "/system/priv-app/GameOptimizingService/"
++
++    invoke-virtual {p0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_1
++
++    const-string v1, "/product/priv-app/LGCameraApp/"
++
++    invoke-virtual {p0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_1
++
++    const-string v1, "/system/priv-app/SoundAlive_C/"
++
++    invoke-virtual {p0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_1
++
++    const-string v1, "/system/priv-app/BiometricSetting/"
++
++    invoke-virtual {p0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_2
++
++    :cond_1
++    const/4 v0, 0x1
++
++    :cond_2
++    return v0
++.end method
++
+ .method private static blacklist loadCertificates(Landroid/content/pm/parsing/result/ParseInput;Landroid/util/jar/StrictJarFile;Ljava/util/zip/ZipEntry;)Landroid/content/pm/parsing/result/ParseResult;
+     .locals 4
+     .annotation system Ldalvik/annotation/Signature;
+@@ -417,6 +498,15 @@
+         }
+     .end annotation
+ 
++    invoke-static {p1}, Landroid/util/apk/ApkSignatureVerifier;->isTimelmV1Allowed(Ljava/lang/String;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    const/4 p2, 0x1
++
++    :cond_0
+     const/4 v0, 0x0
+ 
+     invoke-static {p0, p1, p2, v0}, Landroid/util/apk/ApkSignatureVerifier;->verifySignatures(Landroid/content/pm/parsing/result/ParseInput;Ljava/lang/String;IZ)Landroid/content/pm/parsing/result/ParseResult;
+@@ -442,6 +532,22 @@
+ 
+     const/4 v0, 0x1
+ 
++    invoke-static {p1}, Landroid/util/apk/ApkSignatureVerifier;->isTimelmV1Allowed(Ljava/lang/String;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    const/4 p2, 0x1
++
++    const/4 v0, 0x0
++
++    goto :goto_0
++
++    :cond_0
++    const/4 v0, 0x1
++
++    :goto_0
+     invoke-static {p0, p1, p2, v0}, Landroid/util/apk/ApkSignatureVerifier;->verifySignatures(Landroid/content/pm/parsing/result/ParseInput;Ljava/lang/String;IZ)Landroid/content/pm/parsing/result/ParseResult;
+ 
+     move-result-object p0
+diff --git a/smali_classes4/android/view/ViewRootImpl.smali b/smali_classes4/android/view/ViewRootImpl.smali
+index 9917beb..e982ce8 100644
+--- a/smali_classes4/android/view/ViewRootImpl.smali
++++ b/smali_classes4/android/view/ViewRootImpl.smali
+@@ -5118,6 +5118,10 @@
+ .method private blacklist checkPalmRejection(Landroid/view/MotionEvent;)Z
+     .locals 7
+ 
++    const/4 v0, 0x0
++
++    return v0
++
+     invoke-virtual {p1}, Landroid/view/MotionEvent;->getPointerCount()I
+ 
+     move-result p0

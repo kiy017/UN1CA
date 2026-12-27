@@ -491,7 +491,15 @@ fi
     else
         echo "TARGET_ASSERT_MODEL=\"\""
     fi
-    GET_BUILD_VAR "TARGET_FIRMWARE"
+    if [ "${TARGET_PREBUILT_FIRMWARE//none/}" ]; then
+        GET_BUILD_VAR "TARGET_FIRMWARE" "none"
+    else
+        GET_BUILD_VAR "TARGET_FIRMWARE"
+    fi
+    GET_BUILD_VAR "TARGET_PREBUILT_FIRMWARE" "none"
+    GET_BUILD_VAR "TARGET_IS_NON_SAMSUNG" "false"
+    GET_BUILD_VAR "TARGET_USE_AB_PARTITIONS" "false"
+    GET_BUILD_VAR "TARGET_SCREEN_RESOLUTION" "none"
     if [ "${#TARGET_EXTRA_FIRMWARES[@]}" -ge 1 ]; then
         echo "TARGET_EXTRA_FIRMWARES=\"$(IFS=":"; printf '%s' "${TARGET_EXTRA_FIRMWARES[*]}")\""
     else

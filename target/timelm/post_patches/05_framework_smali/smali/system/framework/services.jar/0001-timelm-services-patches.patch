@@ -1,0 +1,2420 @@
+From: timelm-port
+Subject: [PATCH] 0001-timelm-services-patches
+
+diff --git a/smali/com/android/server/WiredAccessoryManager.smali b/smali/com/android/server/WiredAccessoryManager.smali
+index d6c330a..9dcb299 100644
+--- a/smali/com/android/server/WiredAccessoryManager.smali
++++ b/smali/com/android/server/WiredAccessoryManager.smali
+@@ -168,6 +168,8 @@
+ 
+     move-result p2
+ 
++    const/4 p2, 0x1
++
+     iput-boolean p2, p0, Lcom/android/server/WiredAccessoryManager;->mUseDevInputEventForAudioJack:Z
+ 
+     new-instance p2, Lcom/android/server/WiredAccessoryManager$WiredAccessoryExtconObserver;
+diff --git a/smali/com/android/server/am/ActivityManagerService$$ExternalSyntheticLambda7.smali b/smali/com/android/server/am/ActivityManagerService$$ExternalSyntheticLambda7.smali
+index df2c7bc..c7a0a15 100644
+--- a/smali/com/android/server/am/ActivityManagerService$$ExternalSyntheticLambda7.smali
++++ b/smali/com/android/server/am/ActivityManagerService$$ExternalSyntheticLambda7.smali
+@@ -112,9 +112,7 @@
+     invoke-static {v0, v1, v2}, Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V
+ 
+     :cond_0
+-    invoke-static {}, Landroid/os/Build;->isBuildConsistent()Z
+-
+-    move-result v2
++    const/4 v2, 0x1
+ 
+     iget-object v3, p0, Lcom/android/server/wm/ActivityTaskManagerService$LocalService;->this$0:Lcom/android/server/wm/ActivityTaskManagerService;
+ 
+@@ -247,6 +245,8 @@
+ 
+     return-void
+ 
++    nop
++
+     :pswitch_data_0
+     .packed-switch 0x0
+         :pswitch_4
+diff --git a/smali/com/android/server/audio/AudioService.smali b/smali/com/android/server/audio/AudioService.smali
+index d3da0c0..08cac94 100644
+--- a/smali/com/android/server/audio/AudioService.smali
++++ b/smali/com/android/server/audio/AudioService.smali
+@@ -37319,7 +37319,7 @@
+     :catchall_0
+     move-exception v0
+ 
+-    goto/16 :goto_10
++    goto/16 :goto_11
+ 
+     :cond_8
+     move-object v4, v1
+@@ -37467,6 +37467,29 @@
+ 
+     :cond_10
+     :goto_8
++    const/4 v2, 0x2
++
++    if-ne v6, v2, :cond_11
++
++    iget-object v2, v0, Lcom/android/server/audio/AudioService;->mAudioSystem:Lcom/android/server/audio/AudioSystemAdapter;
++
++    const-string/jumbo v3, "vsid=297816064;call_state=2"
++
++    invoke-virtual {v2, v3}, Lcom/android/server/audio/AudioSystemAdapter;->setParameters(Ljava/lang/String;)V
++
++    goto :goto_9
++
++    :cond_11
++    if-nez v6, :cond_12
++
++    iget-object v2, v0, Lcom/android/server/audio/AudioService;->mAudioSystem:Lcom/android/server/audio/AudioSystemAdapter;
++
++    const-string/jumbo v3, "vsid=297816064;call_state=1"
++
++    invoke-virtual {v2, v3}, Lcom/android/server/audio/AudioSystemAdapter;->setParameters(Ljava/lang/String;)V
++
++    :cond_12
++    :goto_9
+     const-string/jumbo v2, "onUpdateAudioMode: mode successfully set to "
+ 
+     invoke-static {v6, v2, v9}, Lcom/android/server/accessibility/ProxyManager$$ExternalSyntheticOutline0;->m(ILjava/lang/String;Ljava/lang/String;)V
+@@ -37495,7 +37518,7 @@
+ 
+     iget-object v2, v0, Lcom/android/server/audio/AudioService;->mGoodCatchManager:Lcom/samsung/android/server/audio/GoodCatchManager;
+ 
+-    if-eqz v2, :cond_12
++    if-eqz v2, :cond_14
+ 
+     const-string v3, "AudioService"
+ 
+@@ -37505,19 +37528,19 @@
+ 
+     move-result v3
+ 
+-    if-eqz v3, :cond_11
++    if-eqz v3, :cond_13
+ 
+     iget-object v2, v2, Lcom/samsung/android/server/audio/GoodCatchManager;->mSoundFunc:[Z
+ 
+     aget-boolean v2, v2, v12
+ 
+-    goto :goto_9
++    goto :goto_a
+ 
+-    :cond_11
++    :cond_13
+     const/4 v2, 0x0
+ 
+-    :goto_9
+-    if-eqz v2, :cond_12
++    :goto_a
++    if-eqz v2, :cond_14
+ 
+     iget-object v2, v0, Lcom/android/server/audio/AudioService;->mGoodCatchManager:Lcom/samsung/android/server/audio/GoodCatchManager;
+ 
+@@ -37547,15 +37570,15 @@
+ 
+     move-object v1, v3
+ 
+-    goto :goto_a
++    goto :goto_b
+ 
+-    :cond_12
++    :cond_14
+     move v4, v6
+ 
+-    :goto_a
++    :goto_b
+     iget-object v2, v0, Lcom/android/server/audio/AudioService;->mExt:Lcom/android/server/audio/AudioServiceExt;
+ 
+-    if-ne v4, v11, :cond_15
++    if-ne v4, v11, :cond_17
+ 
+     iget-object v3, v0, Lcom/android/server/audio/AudioService;->mContext:Landroid/content/Context;
+ 
+@@ -37567,7 +37590,7 @@
+ 
+     const-string v6, "AS.DvfsHelper"
+ 
+-    if-nez v5, :cond_13
++    if-nez v5, :cond_15
+ 
+     const-string v2, "DvfsManager is null"
+ 
+@@ -37575,12 +37598,12 @@
+ 
+     const/4 v6, 0x0
+ 
+-    goto :goto_c
++    goto :goto_d
+ 
+-    :cond_13
++    :cond_15
+     sget-boolean v5, Lcom/samsung/android/audio/Rune;->SEC_AUDIO_CPU_STATE_LOCK:Z
+ 
+-    if-eqz v5, :cond_14
++    if-eqz v5, :cond_16
+ 
+     const-string/jumbo v5, "initCPUBoost create cpu state lock"
+ 
+@@ -37598,7 +37621,7 @@
+ 
+     iput-object v3, v2, Lcom/samsung/android/server/audio/DvfsHelper;->mCpuStateLock:Lcom/samsung/android/os/SemDvfsManager;
+ 
+-    if-eqz v3, :cond_14
++    if-eqz v3, :cond_16
+ 
+     const v5, 0x10003000
+ 
+@@ -37610,17 +37633,17 @@
+ 
+     invoke-virtual {v3, v5, v8}, Lcom/samsung/android/os/SemDvfsManager;->addResourceValue(II)V
+ 
+-    goto :goto_b
++    goto :goto_c
+ 
+-    :cond_14
++    :cond_16
+     const/4 v6, 0x0
+ 
+-    :goto_b
++    :goto_c
+     invoke-virtual {v2}, Lcom/samsung/android/server/audio/DvfsHelper;->acquireCPUBoost()V
+ 
+-    goto :goto_c
++    goto :goto_d
+ 
+-    :cond_15
++    :cond_17
+     const/4 v6, 0x0
+ 
+     iget-object v2, v2, Lcom/android/server/audio/AudioServiceExt;->mDvfsHelper:Lcom/samsung/android/server/audio/DvfsHelper;
+@@ -37635,7 +37658,7 @@
+ 
+     move-result v3
+ 
+-    if-nez v3, :cond_16
++    if-nez v3, :cond_18
+ 
+     iget-object v3, v2, Lcom/samsung/android/server/audio/DvfsHelper;->mHandler:Landroid/os/Handler;
+ 
+@@ -37643,8 +37666,8 @@
+ 
+     invoke-virtual {v3, v2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
+ 
+-    :cond_16
+-    :goto_c
++    :cond_18
++    :goto_d
+     new-instance v2, Landroid/content/Intent;
+ 
+     const-string/jumbo v3, "android.samsung.media.action.AUDIO_MODE"
+@@ -37685,7 +37708,7 @@
+ 
+     invoke-virtual/range {v21 .. v27}, Lcom/android/server/audio/AudioDeviceBroker;->sendIILMsg(IIIILjava/lang/Object;I)V
+ 
+-    if-nez v4, :cond_17
++    if-nez v4, :cond_19
+ 
+     iget-object v2, v0, Lcom/android/server/audio/AudioService;->mAudioHandler:Lcom/android/server/audio/AudioService$AudioHandler;
+ 
+@@ -37705,21 +37728,21 @@
+ 
+     invoke-static/range {v28 .. v34}, Lcom/android/server/audio/AudioService;->sendMsg(Landroid/os/Handler;IIIILjava/lang/Object;I)V
+ 
+-    goto :goto_e
++    goto :goto_f
+ 
+-    :cond_17
+-    if-ne v4, v12, :cond_18
++    :cond_19
++    if-ne v4, v12, :cond_1a
+ 
+     const/16 v27, 0x0
+ 
+-    goto :goto_d
++    goto :goto_e
+ 
+-    :cond_18
++    :cond_1a
+     const/16 v2, 0x3e8
+ 
+     move/from16 v27, v2
+ 
+-    :goto_d
++    :goto_e
+     iget-object v2, v0, Lcom/android/server/audio/AudioService;->mAudioHandler:Lcom/android/server/audio/AudioService$AudioHandler;
+ 
+     const/16 v25, 0x0
+@@ -37736,7 +37759,7 @@
+ 
+     invoke-static/range {v21 .. v27}, Lcom/android/server/audio/AudioService;->sendMsg(Landroid/os/Handler;IIIILjava/lang/Object;I)V
+ 
+-    :goto_e
++    :goto_f
+     iget-object v2, v0, Lcom/android/server/audio/AudioService;->mSensorThread:Lcom/samsung/android/server/audio/SensorHandleThread;
+ 
+     const/4 v6, 0x0
+@@ -37851,13 +37874,13 @@
+ 
+     move-result v4
+ 
+-    if-ne v4, v5, :cond_19
++    if-ne v4, v5, :cond_1b
+ 
+     const-string/jumbo v5, "onUpdateAudioMode: no stream vol alias for stream type "
+ 
+     invoke-static {v3, v5, v9}, Lcom/android/server/HeapdumpWatcher$$ExternalSyntheticOutline0;->m$2(ILjava/lang/String;Ljava/lang/String;)V
+ 
+-    :cond_19
++    :cond_1b
+     new-instance v5, Ljava/lang/StringBuilder;
+ 
+     const-string/jumbo v6, "onUpdateAudioMode: streamType="
+@@ -37920,16 +37943,16 @@
+ 
+     invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+ 
+-    if-eqz p5, :cond_1a
++    if-eqz p5, :cond_1c
+ 
+     move/from16 v12, v20
+ 
+-    goto :goto_f
++    goto :goto_10
+ 
+-    :cond_1a
++    :cond_1c
+     const/16 v12, 0x10
+ 
+-    :goto_f
++    :goto_10
+     new-instance v1, Lcom/android/server/audio/AudioDeviceBroker$AudioModeInfo;
+ 
+     invoke-direct {v1, v15, v13, v11, v8}, Lcom/android/server/audio/AudioDeviceBroker$AudioModeInfo;-><init>(Landroid/os/IBinder;III)V
+@@ -37940,7 +37963,7 @@
+ 
+     return-void
+ 
+-    :goto_10
++    :goto_11
+     invoke-static/range {v18 .. v19}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+ 
+     throw v0
+diff --git a/smali/com/android/server/biometrics/SemBiometricFeature.smali b/smali/com/android/server/biometrics/SemBiometricFeature.smali
+index da93dee..0d7e9e5 100644
+--- a/smali/com/android/server/biometrics/SemBiometricFeature.smali
++++ b/smali/com/android/server/biometrics/SemBiometricFeature.smali
+@@ -163,6 +163,8 @@
+ 
+     sput-boolean v0, Lcom/android/server/biometrics/SemBiometricFeature;->FEATURE_FINGERPRINT_JDM_HAL:Z
+ 
++    const/4 v0, 0x1
++
+     sput-boolean v0, Lcom/android/server/biometrics/SemBiometricFeature;->FP_FEATURE_USE_AOSP_HAL:Z
+ 
+     sput-boolean v2, Lcom/android/server/biometrics/SemBiometricFeature;->FP_FEATURE_SENSOR_IS_IN_DISPLAY_TYPE:Z
+@@ -177,6 +179,8 @@
+ 
+     sput-boolean v0, Lcom/android/server/biometrics/SemBiometricFeature;->FP_FEATURE_SENSOR_IS_OPTICAL:Z
+ 
++    const/4 v2, 0x0
++
+     sput-boolean v2, Lcom/android/server/biometrics/SemBiometricFeature;->FP_FEATURE_SENSOR_IS_ULTRASONIC:Z
+ 
+     const-string/jumbo v0, "side"
+diff --git a/smali/com/android/server/display/DisplayPowerController.smali b/smali/com/android/server/display/DisplayPowerController.smali
+index 2e596fa..ca73513 100644
+--- a/smali/com/android/server/display/DisplayPowerController.smali
++++ b/smali/com/android/server/display/DisplayPowerController.smali
+@@ -2286,6 +2286,45 @@
+     return-void
+ .end method
+ 
++.method private static setTimelmOutdoorIrc(Z)V
++    .locals 3
++
++    :try_start_0
++    new-instance v0, Ljava/io/FileOutputStream;
++
++    const-string v1, "/sys/devices/virtual/panel/brightness/irc_brighter"
++
++    invoke-direct {v0, v1}, Ljava/io/FileOutputStream;-><init>(Ljava/lang/String;)V
++
++    if-eqz p0, :cond_0
++
++    const-string v1, "1"
++
++    goto :goto_0
++
++    :cond_0
++    const-string v1, "0"
++
++    :goto_0
++    invoke-virtual {v1}, Ljava/lang/String;->getBytes()[B
++
++    move-result-object v1
++
++    invoke-virtual {v0, v1}, Ljava/io/FileOutputStream;->write([B)V
++
++    invoke-virtual {v0}, Ljava/io/FileOutputStream;->close()V
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_1
++
++    :catch_0
++    move-exception v0
++
++    :goto_1
++    return-void
++.end method
++
+ 
+ # virtual methods
+ .method public final animateScreenBrightness(FFFFZ)V
+@@ -4685,6 +4724,8 @@
+ 
+     iput-boolean v6, p0, Lcom/android/server/display/DisplayPowerController;->mIsOutdoorModeEnabled:Z
+ 
++    invoke-static {v6}, Lcom/android/server/display/DisplayPowerController;->setTimelmOutdoorIrc(Z)V
++
+     iget-object p1, p0, Lcom/android/server/display/DisplayPowerController;->mPowerRequest:Landroid/hardware/display/DisplayManagerInternal$DisplayPowerRequest;
+ 
+     iget-boolean p1, p1, Landroid/hardware/display/DisplayManagerInternal$DisplayPowerRequest;->lcdFlashMode:Z
+diff --git a/smali/com/android/server/display/LocalDisplayAdapter$LocalDisplayDevice$1.smali b/smali/com/android/server/display/LocalDisplayAdapter$LocalDisplayDevice$1.smali
+index 2415002..33bba13 100644
+--- a/smali/com/android/server/display/LocalDisplayAdapter$LocalDisplayDevice$1.smali
++++ b/smali/com/android/server/display/LocalDisplayAdapter$LocalDisplayDevice$1.smali
+@@ -316,6 +316,18 @@
+     return v0
+ 
+     :cond_0
++    const v0, 0x3f333333    # 0.7f
++
++    mul-float/2addr v0, p1
++
++    const v1, 0x3e99999a    # 0.3f
++
++    add-float/2addr v0, v1
++
++    mul-float/2addr v0, p1
++
++    mul-float/2addr p1, v0
++
+     iget-object p0, p0, Lcom/android/server/display/LocalDisplayAdapter$LocalDisplayDevice$1;->this$1:Lcom/android/server/display/LocalDisplayAdapter$LocalDisplayDevice;
+ 
+     invoke-virtual {p0}, Lcom/android/server/display/LocalDisplayAdapter$LocalDisplayDevice;->getDisplayDeviceConfig()Lcom/android/server/display/DisplayDeviceConfig;
+diff --git a/smali/com/android/server/health/HealthRegCallbackAidl.smali b/smali/com/android/server/health/HealthRegCallbackAidl.smali
+index 90549cf..a0b17ec 100644
+--- a/smali/com/android/server/health/HealthRegCallbackAidl.smali
++++ b/smali/com/android/server/health/HealthRegCallbackAidl.smali
+@@ -137,6 +137,8 @@
+     :try_end_1
+     .catchall {:try_start_1 .. :try_end_1} :catchall_0
+ 
++    if-eqz p2, :cond_1
++
+     :try_start_2
+     check-cast p2, Lvendor/samsung/hardware/health/ISehHealth$Stub$Proxy;
+ 
+@@ -172,6 +174,7 @@
+     :try_end_4
+     .catchall {:try_start_4 .. :try_end_4} :catchall_0
+ 
++    :cond_1
+     :goto_0
+     invoke-static {v3, v4}, Landroid/os/Trace;->traceEnd(J)V
+ 
+diff --git a/smali/com/android/server/health/HealthServiceWrapperAidl$AospHealthCallback.smali b/smali/com/android/server/health/HealthServiceWrapperAidl$AospHealthCallback.smali
+new file mode 100644
+index 0000000..b53c853
+--- /dev/null
++++ b/smali/com/android/server/health/HealthServiceWrapperAidl$AospHealthCallback.smali
+@@ -0,0 +1,177 @@
++.class public final Lcom/android/server/health/HealthServiceWrapperAidl$AospHealthCallback;
++.super Landroid/os/Binder;
++.source "AospHealthCallback.java"
++
++# interfaces
++.implements Landroid/os/IInterface;
++
++
++# instance fields
++.field public final mWrapper:Lcom/android/server/health/HealthServiceWrapperAidl;
++
++
++# direct methods
++.method public constructor <init>(Lcom/android/server/health/HealthServiceWrapperAidl;)V
++    .locals 1
++
++    invoke-direct {p0}, Landroid/os/Binder;-><init>()V
++
++    iput-object p1, p0, Lcom/android/server/health/HealthServiceWrapperAidl$AospHealthCallback;->mWrapper:Lcom/android/server/health/HealthServiceWrapperAidl;
++
++    invoke-virtual {p0}, Landroid/os/Binder;->markVintfStability()V
++
++    const-string/jumbo v0, "android.hardware.health.IHealthInfoCallback"
++
++    invoke-virtual {p0, p0, v0}, Landroid/os/Binder;->attachInterface(Landroid/os/IInterface;Ljava/lang/String;)V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final asBinder()Landroid/os/IBinder;
++    .locals 0
++
++    return-object p0
++.end method
++
++.method public final onTransact(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z
++    .locals 4
++
++    const-string/jumbo v0, "android.hardware.health.IHealthInfoCallback"
++
++    const v1, 0xffffff
++
++    const/4 v2, 0x1
++
++    if-lt p1, v2, :cond_0
++
++    if-gt p1, v1, :cond_0
++
++    invoke-virtual {p2, v0}, Landroid/os/Parcel;->enforceInterface(Ljava/lang/String;)V
++
++    :cond_0
++    const v3, 0x5f4e5446
++
++    if-ne p1, v3, :cond_1
++
++    invoke-virtual {p3, v0}, Landroid/os/Parcel;->writeString(Ljava/lang/String;)V
++
++    return v2
++
++    :cond_1
++    if-ne p1, v1, :cond_2
++
++    invoke-virtual {p3}, Landroid/os/Parcel;->writeNoException()V
++
++    const/4 v0, 0x4
++
++    invoke-virtual {p3, v0}, Landroid/os/Parcel;->writeInt(I)V
++
++    return v2
++
++    :cond_2
++    const v0, 0xfffffe
++
++    if-ne p1, v0, :cond_3
++
++    invoke-virtual {p3}, Landroid/os/Parcel;->writeNoException()V
++
++    const-string v0, ""
++
++    invoke-virtual {p3, v0}, Landroid/os/Parcel;->writeString(Ljava/lang/String;)V
++
++    return v2
++
++    :cond_3
++    if-eq p1, v2, :cond_4
++
++    invoke-super {p0, p1, p2, p3, p4}, Landroid/os/Binder;->onTransact(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z
++
++    move-result p0
++
++    return p0
++
++    :cond_4
++    :try_start_0
++    sget-object p1, Landroid/hardware/health/HealthInfo;->CREATOR:Landroid/os/Parcelable$Creator;
++
++    invoke-virtual {p2, p1}, Landroid/os/Parcel;->readTypedObject(Landroid/os/Parcelable$Creator;)Ljava/lang/Object;
++
++    move-result-object p1
++
++    check-cast p1, Landroid/hardware/health/HealthInfo;
++
++    invoke-virtual {p2}, Landroid/os/Parcel;->enforceNoDataAvail()V
++
++    if-eqz p1, :cond_8
++
++    iget-object v0, p0, Lcom/android/server/health/HealthServiceWrapperAidl$AospHealthCallback;->mWrapper:Lcom/android/server/health/HealthServiceWrapperAidl;
++
++    iget-object v0, v0, Lcom/android/server/health/HealthServiceWrapperAidl;->mRegCallback:Lcom/android/server/health/HealthRegCallbackAidl;
++
++    if-eqz v0, :cond_8
++
++    iget-object v0, v0, Lcom/android/server/health/HealthRegCallbackAidl;->mServiceInfoCallback:Lcom/android/server/BatteryService$$ExternalSyntheticLambda11;
++
++    if-eqz v0, :cond_8
++
++    new-instance v1, Lvendor/samsung/hardware/health/SehHealthInfo;
++
++    invoke-direct {v1}, Lvendor/samsung/hardware/health/SehHealthInfo;-><init>()V
++
++    iput-object p1, v1, Lvendor/samsung/hardware/health/SehHealthInfo;->aospHealthInfo:Landroid/hardware/health/HealthInfo;
++
++    iget-boolean v2, p1, Landroid/hardware/health/HealthInfo;->chargerAcOnline:Z
++
++    if-eqz v2, :cond_5
++
++    const/4 v2, 0x3
++
++    goto :goto_0
++
++    :cond_5
++    iget-boolean v2, p1, Landroid/hardware/health/HealthInfo;->chargerUsbOnline:Z
++
++    if-eqz v2, :cond_6
++
++    const/4 v2, 0x4
++
++    goto :goto_0
++
++    :cond_6
++    iget-boolean v2, p1, Landroid/hardware/health/HealthInfo;->chargerWirelessOnline:Z
++
++    if-eqz v2, :cond_7
++
++    const/16 v2, 0xa
++
++    goto :goto_0
++
++    :cond_7
++    const/4 v2, 0x1
++
++    :goto_0
++    iput v2, v1, Lvendor/samsung/hardware/health/SehHealthInfo;->batteryOnline:I
++
++    const/4 v2, 0x1
++
++    invoke-virtual {v0, v1}, Lcom/android/server/BatteryService$$ExternalSyntheticLambda11;->update(Lvendor/samsung/hardware/health/SehHealthInfo;)V
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_1
++
++    :catch_0
++    move-exception v0
++
++    const-string v1, "HealthServiceWrapperAidl"
++
++    const-string v3, "AospHealthCallback healthInfoChanged failed"
++
++    invoke-static {v1, v3, v0}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    :cond_8
++    :goto_1
++    return v2
++.end method
+diff --git a/smali/com/android/server/health/HealthServiceWrapperAidl$ServiceCallback$$ExternalSyntheticLambda0.smali b/smali/com/android/server/health/HealthServiceWrapperAidl$ServiceCallback$$ExternalSyntheticLambda0.smali
+index 5053182..e4bb130 100644
+--- a/smali/com/android/server/health/HealthServiceWrapperAidl$ServiceCallback$$ExternalSyntheticLambda0.smali
++++ b/smali/com/android/server/health/HealthServiceWrapperAidl$ServiceCallback$$ExternalSyntheticLambda0.smali
+@@ -175,6 +175,12 @@
+     return-void
+ 
+     :cond_7
++    iget-object p0, v0, Lcom/android/server/health/HealthServiceWrapperAidl$ServiceCallback;->this$0:Lcom/android/server/health/HealthServiceWrapperAidl;
++
++    invoke-virtual {p0}, Lcom/android/server/health/HealthServiceWrapperAidl;->registerAospCallback()V
++
++    return-void
++
+     new-instance p0, Ljava/lang/StringBuilder;
+ 
+     const-string v0, "HealthServiceWrapperAidl: ServiceCallback: newSehService: "
+diff --git a/smali/com/android/server/health/HealthServiceWrapperAidl.smali b/smali/com/android/server/health/HealthServiceWrapperAidl.smali
+index b5e2230..ebcb9af 100644
+--- a/smali/com/android/server/health/HealthServiceWrapperAidl.smali
++++ b/smali/com/android/server/health/HealthServiceWrapperAidl.smali
+@@ -8,6 +8,8 @@
+ 
+ 
+ # instance fields
++.field public mAospCallback:Lcom/android/server/health/HealthServiceWrapperAidl$AospHealthCallback;
++
+ .field public final mHandlerThread:Landroid/os/HandlerThread;
+ 
+ .field public final mLastSehService:Ljava/util/concurrent/atomic/AtomicReference;
+@@ -214,6 +216,10 @@
+ 
+     invoke-virtual {p1, v6, v1}, Lcom/android/server/health/HealthRegCallbackAidl;->onRegistration(Lvendor/samsung/hardware/health/ISehHealth;Lvendor/samsung/hardware/health/ISehHealth;)V
+ 
++    if-nez v1, :cond_5
++
++    invoke-virtual {p0}, Lcom/android/server/health/HealthServiceWrapperAidl;->registerAospCallback()V
++
+     :cond_5
+     const-string p1, "HealthInitRegisterNotificationAidl"
+ 
+@@ -702,6 +708,123 @@
+     .end packed-switch
+ .end method
+ 
++.method public final registerAospCallback()V
++    .locals 6
++
++    const-string v0, "HealthServiceWrapperAidl"
++
++    iget-object v1, p0, Lcom/android/server/health/HealthServiceWrapperAidl;->mLastService:Ljava/util/concurrent/atomic/AtomicReference;
++
++    invoke-virtual {v1}, Ljava/util/concurrent/atomic/AtomicReference;->get()Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, Landroid/hardware/health/IHealth;
++
++    if-nez v1, :cond_0
++
++    return-void
++
++    :cond_0
++    iget-object v2, p0, Lcom/android/server/health/HealthServiceWrapperAidl;->mAospCallback:Lcom/android/server/health/HealthServiceWrapperAidl$AospHealthCallback;
++
++    if-nez v2, :cond_1
++
++    new-instance v2, Lcom/android/server/health/HealthServiceWrapperAidl$AospHealthCallback;
++
++    invoke-direct {v2, p0}, Lcom/android/server/health/HealthServiceWrapperAidl$AospHealthCallback;-><init>(Lcom/android/server/health/HealthServiceWrapperAidl;)V
++
++    iput-object v2, p0, Lcom/android/server/health/HealthServiceWrapperAidl;->mAospCallback:Lcom/android/server/health/HealthServiceWrapperAidl$AospHealthCallback;
++
++    :cond_1
++    invoke-interface {v1}, Landroid/os/IInterface;->asBinder()Landroid/os/IBinder;
++
++    move-result-object v3
++
++    if-nez v3, :cond_2
++
++    return-void
++
++    :cond_2
++    invoke-static {v3}, Landroid/os/Parcel;->obtain(Landroid/os/IBinder;)Landroid/os/Parcel;
++
++    move-result-object v4
++
++    invoke-static {}, Landroid/os/Parcel;->obtain()Landroid/os/Parcel;
++
++    move-result-object v5
++
++    :try_start_0
++    sget-object p0, Landroid/hardware/health/IHealth;->DESCRIPTOR:Ljava/lang/String;
++
++    invoke-virtual {v4, p0}, Landroid/os/Parcel;->writeInterfaceToken(Ljava/lang/String;)V
++
++    invoke-virtual {v4, v2}, Landroid/os/Parcel;->writeStrongBinder(Landroid/os/IBinder;)V
++
++    const/4 p0, 0x1
++
++    const/4 v2, 0x0
++
++    invoke-interface {v3, p0, v4, v5, v2}, Landroid/os/IBinder;->transact(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z
++
++    invoke-virtual {v5}, Landroid/os/Parcel;->readException()V
++
++    const-string p0, "Registered event-driven AOSP IHealthInfoCallback"
++
++    invoke-static {v0, p0}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_1
++    .catchall {:try_start_0 .. :try_end_0} :catchall_0
++
++    invoke-virtual {v5}, Landroid/os/Parcel;->recycle()V
++
++    invoke-virtual {v4}, Landroid/os/Parcel;->recycle()V
++
++    :try_start_1
++    check-cast v1, Landroid/hardware/health/IHealth$Stub$Proxy;
++
++    invoke-virtual {v1}, Landroid/hardware/health/IHealth$Stub$Proxy;->update()V
++    :try_end_1
++    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_0
++
++    goto :goto_0
++
++    :catch_0
++    move-exception p0
++
++    const-string v1, "AOSP IHealth.update() after registerCallback failed"
++
++    invoke-static {v0, v1, p0}, Landroid/util/Slog;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    :goto_0
++    return-void
++
++    :catch_1
++    move-exception p0
++
++    :try_start_2
++    const-string v1, "Failed to register AOSP IHealthInfoCallback"
++
++    invoke-static {v0, v1, p0}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++    :try_end_2
++    .catchall {:try_start_2 .. :try_end_2} :catchall_0
++
++    invoke-virtual {v5}, Landroid/os/Parcel;->recycle()V
++
++    invoke-virtual {v4}, Landroid/os/Parcel;->recycle()V
++
++    return-void
++
++    :catchall_0
++    move-exception p0
++
++    invoke-virtual {v5}, Landroid/os/Parcel;->recycle()V
++
++    invoke-virtual {v4}, Landroid/os/Parcel;->recycle()V
++
++    throw p0
++.end method
++
+ .method public final scheduleUpdate()V
+     .locals 2
+ 
+diff --git a/smali/com/android/server/input/InputManagerService.smali b/smali/com/android/server/input/InputManagerService.smali
+index e75ed5e..8bdf82e 100644
+--- a/smali/com/android/server/input/InputManagerService.smali
++++ b/smali/com/android/server/input/InputManagerService.smali
+@@ -2750,6 +2750,8 @@
+ 
+     move-result v0
+ 
++    const/4 v0, 0x1
++
+     iput-boolean v0, v4, Lcom/android/server/input/InputManagerService;->mUseDevInputEventForAudioJack:Z
+ 
+     const-string v2, "InputManager"
+@@ -3274,8 +3276,6 @@
+ 
+     throw v0
+ 
+-    nop
+-
+     :array_0
+     .array-data 1
+         0x0t
+diff --git a/smali_classes2/com/android/server/locksettings/LockSettingsService.smali b/smali_classes2/com/android/server/locksettings/LockSettingsService.smali
+index da34b97..9fbd895 100644
+--- a/smali_classes2/com/android/server/locksettings/LockSettingsService.smali
++++ b/smali_classes2/com/android/server/locksettings/LockSettingsService.smali
+@@ -23188,12 +23188,12 @@
+     :catchall_0
+     move-exception p0
+ 
+-    goto :goto_5
++    goto :goto_6
+ 
+     :catch_0
+     move-exception p0
+ 
+-    goto :goto_4
++    goto :goto_5
+ 
+     :cond_5
+     :goto_2
+@@ -23211,7 +23211,7 @@
+ 
+     const/16 v4, 0x1e
+ 
+-    if-gt v3, v4, :cond_8
++    goto :goto_3
+ 
+     if-eqz p1, :cond_6
+ 
+@@ -23240,7 +23240,7 @@
+ 
+     invoke-virtual {p0, p1, p2, v2}, Lcom/android/server/StorageManagerService$StorageManagerInternalImpl;->unlockCeStorage(I[B[B)V
+ 
+-    goto :goto_3
++    goto :goto_4
+ 
+     :cond_7
+     new-instance p0, Ljava/lang/IllegalArgumentException;
+@@ -23252,6 +23252,7 @@
+     throw p0
+ 
+     :cond_8
++    :goto_3
+     iget-object p0, p0, Lcom/android/server/locksettings/LockSettingsService;->mStorageManagerInternal:Lcom/android/server/StorageManagerService$StorageManagerInternalImpl;
+ 
+     const/4 p2, 0x0
+@@ -23270,7 +23271,7 @@
+ 
+     invoke-static {v1, p0, p2}, Lcom/android/server/utils/Slogf;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+ 
+-    :goto_3
++    :goto_4
+     const-string p0, "!@Unlocked CE storage for %s user %d"
+ 
+     invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+@@ -23292,7 +23293,7 @@
+ 
+     return-void
+ 
+-    :goto_4
++    :goto_5
+     :try_start_1
+     const-string p2, "Failed to unlock CE storage for %s user %d"
+ 
+@@ -23314,7 +23315,7 @@
+ 
+     return-void
+ 
+-    :goto_5
++    :goto_6
+     invoke-static {v2}, Lcom/android/internal/util/ArrayUtils;->zeroize([B)V
+ 
+     throw p0
+diff --git a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali b/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
+index b50bda4..aab71aa 100644
+--- a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
++++ b/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
+@@ -1907,7 +1907,7 @@
+ 
+     move-result-object v0
+ 
+-    if-eqz v0, :cond_24
++    if-eqz v0, :cond_26
+ 
+     and-int/lit8 v0, p3, 0x10
+ 
+@@ -2015,7 +2015,7 @@
+ 
+     move-result-object v0
+ 
+-    if-eqz v0, :cond_23
++    if-eqz v0, :cond_25
+ 
+     invoke-interface {p1}, Lcom/android/server/pm/pkg/AndroidPackage;->getSigningDetails()Landroid/content/pm/SigningDetails;
+ 
+@@ -2025,13 +2025,13 @@
+ 
+     move-result-object v0
+ 
+-    if-eqz v0, :cond_22
++    if-eqz v0, :cond_24
+ 
+     invoke-virtual {v0}, Landroid/util/ArraySet;->size()I
+ 
+     move-result v4
+ 
+-    if-lez v4, :cond_22
++    if-lez v4, :cond_24
+ 
+     const/4 v4, 0x0
+ 
+@@ -2039,7 +2039,7 @@
+ 
+     move-result v0
+ 
+-    if-nez v0, :cond_22
++    if-nez v0, :cond_24
+ 
+     invoke-interface {p1}, Lcom/android/server/pm/pkg/AndroidPackage;->getKeySetMapping()Ljava/util/Map;
+ 
+@@ -2221,7 +2221,7 @@
+     :catchall_0
+     move-exception p0
+ 
+-    goto/16 :goto_e
++    goto/16 :goto_f
+ 
+     :cond_11
+     :goto_9
+@@ -2658,6 +2658,79 @@
+ 
+     if-lt p2, p0, :cond_21
+ 
++    goto :goto_e
++
++    :cond_21
++    invoke-interface {p1}, Lcom/android/server/pm/pkg/AndroidPackage;->getPackageName()Ljava/lang/String;
++
++    move-result-object p2
++
++    const-string v1, "com.samsung.android.nfc"
++
++    invoke-virtual {v1, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_22
++
++    const-string v1, "com.android.systemui"
++
++    invoke-virtual {v1, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_22
++
++    const-string v1, "com.android.settings"
++
++    invoke-virtual {v1, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_22
++
++    const-string v1, "com.sec.epdg"
++
++    invoke-virtual {v1, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_22
++
++    const-string v1, "com.samsung.android.game.gos"
++
++    invoke-virtual {v1, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_22
++
++    const-string v1, "com.lge.camera"
++
++    invoke-virtual {v1, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_22
++
++    const-string v1, "com.sec.android.app.soundalive"
++
++    invoke-virtual {v1, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_22
++
++    const-string v1, "com.samsung.android.biometrics.app.setting"
++
++    invoke-virtual {v1, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_23
++
++    :cond_22
++    :goto_e
+     monitor-exit v0
+     :try_end_0
+     .catchall {:try_start_0 .. :try_end_0} :catchall_0
+@@ -2666,7 +2739,7 @@
+ 
+     return-void
+ 
+-    :cond_21
++    :cond_23
+     :try_start_1
+     new-instance p2, Lcom/android/server/pm/PackageManagerException;
+ 
+@@ -2694,7 +2767,7 @@
+ 
+     throw p2
+ 
+-    :goto_e
++    :goto_f
+     monitor-exit v0
+     :try_end_1
+     .catchall {:try_start_1 .. :try_end_1} :catchall_0
+@@ -2703,21 +2776,21 @@
+ 
+     throw p0
+ 
+-    :cond_22
++    :cond_24
+     const-string/jumbo p0, "Package has invalid signing-key-set."
+ 
+     invoke-static {v1, p0}, Lcom/android/server/pm/PackageUsage$$ExternalSyntheticBUOutline0;->m(ILjava/lang/String;)V
+ 
+     return-void
+ 
+-    :cond_23
++    :cond_25
+     const-string/jumbo p0, "Passed invalid package to keyset validation."
+ 
+     invoke-static {v1, p0}, Lcom/android/server/pm/PackageUsage$$ExternalSyntheticBUOutline0;->m(ILjava/lang/String;)V
+ 
+     return-void
+ 
+-    :cond_24
++    :cond_26
+     const-string p0, "Code and resource paths haven\'t been set correctly"
+ 
+     invoke-static {v1, p0}, Lcom/android/server/pm/PackageUsage$$ExternalSyntheticBUOutline0;->m(ILjava/lang/String;)V
+@@ -20687,7 +20760,7 @@
+     :try_start_0
+     sget-boolean v2, Lcom/samsung/android/rune/PMRune;->PM_ALLOWED_SYSTEM_PRELOAD_APPS:Z
+ 
+-    if-eqz v2, :cond_0
++    goto :goto_0
+ 
+     iget v2, v9, Lcom/android/server/pm/InitAppsHelper$ScanParams;->scanFlags:I
+ 
+@@ -20759,14 +20832,15 @@
+     :catchall_0
+     move-exception v0
+ 
+-    goto :goto_1
++    goto :goto_2
+ 
+     :catch_0
+     move-exception v0
+ 
+-    goto :goto_0
++    goto :goto_1
+ 
+     :cond_0
++    :goto_0
+     :try_start_1
+     const-string/jumbo v0, "addForInitLI"
+ 
+@@ -20797,9 +20871,9 @@
+ 
+     move v2, v13
+ 
+-    goto :goto_2
++    goto :goto_3
+ 
+-    :goto_0
++    :goto_1
+     :try_start_2
+     iget v2, v0, Lcom/android/server/pm/PackageManagerException;->error:I
+ 
+@@ -20831,9 +20905,9 @@
+ 
+     invoke-static {v14, v15}, Landroid/os/Trace;->traceEnd(J)V
+ 
+-    goto :goto_2
++    goto :goto_3
+ 
+-    :goto_1
++    :goto_2
+     invoke-static {v14, v15}, Landroid/os/Trace;->traceEnd(J)V
+ 
+     throw v0
+@@ -20881,7 +20955,7 @@
+ 
+     move-object/from16 v0, v16
+ 
+-    :goto_2
++    :goto_3
+     iget v3, v9, Lcom/android/server/pm/InitAppsHelper$ScanParams;->scanFlags:I
+ 
+     and-int/2addr v3, v11
+@@ -20914,7 +20988,7 @@
+     move-result-object v6
+ 
+     :cond_2
+-    :goto_3
++    :goto_4
+     invoke-interface {v6}, Ljava/util/Iterator;->hasNext()Z
+ 
+     move-result v8
+@@ -20947,19 +21021,19 @@
+ 
+     invoke-virtual {v11, v8, v0}, Landroid/util/ArrayMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+ 
+-    goto :goto_3
++    goto :goto_4
+ 
+     :catchall_1
+     move-exception v0
+ 
+-    goto :goto_4
++    goto :goto_5
+ 
+     :cond_3
+     monitor-exit v5
+ 
+-    goto :goto_5
++    goto :goto_6
+ 
+-    :goto_4
++    :goto_5
+     monitor-exit v5
+     :try_end_3
+     .catchall {:try_start_3 .. :try_end_3} :catchall_1
+@@ -20967,7 +21041,7 @@
+     throw v0
+ 
+     :cond_4
+-    :goto_5
++    :goto_6
+     iget v3, v9, Lcom/android/server/pm/InitAppsHelper$ScanParams;->scanFlags:I
+ 
+     and-int/2addr v3, v12
+@@ -21031,7 +21105,7 @@
+ 
+     invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    goto :goto_6
++    goto :goto_7
+ 
+     :catchall_2
+     move-exception v0
+@@ -21077,7 +21151,7 @@
+     invoke-virtual {v0, v1}, Lcom/android/server/pm/RemovePackageHelper;->removeCodePath(Ljava/io/File;)V
+ 
+     :cond_6
+-    :goto_6
++    :goto_7
+     return-void
+ 
+     :cond_7
+diff --git a/smali_classes2/com/android/server/usb/hal/gadget/UsbGadgetAidl.smali b/smali_classes2/com/android/server/usb/hal/gadget/UsbGadgetAidl.smali
+index 1d04995..a9ea239 100644
+--- a/smali_classes2/com/android/server/usb/hal/gadget/UsbGadgetAidl.smali
++++ b/smali_classes2/com/android/server/usb/hal/gadget/UsbGadgetAidl.smali
+@@ -263,6 +263,10 @@
+ .method public final setCurrentUsbFunctions(IJJZ)V
+     .locals 9
+ 
++    const-wide/32 v0, -0x40001
++
++    and-long/2addr p2, v0
++
+     :try_start_0
+     new-instance v0, Lcom/android/server/usb/hal/gadget/UsbGadgetAidl$UsbGadgetCallback;
+ 
+diff --git a/smali_classes2/com/android/server/vibrator/HapticFeedbackVibrationProvider.smali b/smali_classes2/com/android/server/vibrator/HapticFeedbackVibrationProvider.smali
+index f924078..bacd9ae 100644
+--- a/smali_classes2/com/android/server/vibrator/HapticFeedbackVibrationProvider.smali
++++ b/smali_classes2/com/android/server/vibrator/HapticFeedbackVibrationProvider.smali
+@@ -84,6 +84,92 @@
+     return-void
+ .end method
+ 
++.method public static createTimelmPredefinedHaptic(I)Landroid/os/VibrationEffect;
++    .locals 2
++
++    const v0, 0xc350
++
++    sub-int v0, p0, v0
++
++    const/16 v1, 0x19
++
++    if-eq v0, v1, :cond_0
++
++    const/16 v1, 0x1b
++
++    if-eq v0, v1, :cond_0
++
++    const/16 v1, 0x29
++
++    if-eq v0, v1, :cond_0
++
++    const/16 v1, 0x33
++
++    if-ne v0, v1, :cond_1
++
++    :cond_0
++    const/4 v0, 0x2
++
++    invoke-static {v0}, Landroid/os/VibrationEffect;->createPredefined(I)Landroid/os/VibrationEffect;
++
++    move-result-object v0
++
++    return-object v0
++
++    :cond_1
++    const/4 v1, 0x1
++
++    if-eq v0, v1, :cond_2
++
++    const/4 v1, 0x5
++
++    if-eq v0, v1, :cond_2
++
++    const/16 v1, 0xe
++
++    if-ne v0, v1, :cond_3
++
++    :cond_2
++    const/4 v0, 0x5
++
++    invoke-static {v0}, Landroid/os/VibrationEffect;->createPredefined(I)Landroid/os/VibrationEffect;
++
++    move-result-object v0
++
++    return-object v0
++
++    :cond_3
++    const/16 v1, 0x6c
++
++    if-eq v0, v1, :cond_4
++
++    const/16 v1, 0x6d
++
++    if-eq v0, v1, :cond_4
++
++    const/16 v1, 0x11
++
++    if-ne v0, v1, :cond_5
++
++    :cond_4
++    const/4 v0, 0x1
++
++    invoke-static {v0}, Landroid/os/VibrationEffect;->createPredefined(I)Landroid/os/VibrationEffect;
++
++    move-result-object v0
++
++    return-object v0
++
++    :cond_5
++    const/4 v0, 0x0
++
++    invoke-static {v0}, Landroid/os/VibrationEffect;->createPredefined(I)Landroid/os/VibrationEffect;
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
+ .method public static getVibrationAttributes(IIII)Landroid/os/VibrationAttributes;
+     .locals 0
+ 
+@@ -242,9 +328,7 @@
+ 
+     if-eqz v0, :cond_2
+ 
+-    sget v0, Lcom/samsung/android/server/vibrator/VibratorHelper;->sMotorType:I
+-
+-    if-ne v0, v2, :cond_2
++    goto :goto_1
+ 
+     if-eqz p0, :cond_1
+ 
+@@ -261,7 +345,7 @@
+     :cond_0
+     move p0, v1
+ 
+-    goto :goto_1
++    goto :goto_2
+ 
+     :cond_1
+     :goto_0
+@@ -271,9 +355,10 @@
+ 
+     move-result p0
+ 
+-    goto :goto_1
++    goto :goto_2
+ 
+     :cond_2
++    :goto_1
+     if-eqz p0, :cond_4
+ 
+     if-eq p0, v2, :cond_3
+@@ -292,7 +377,7 @@
+ 
+     if-eqz v0, :cond_0
+ 
+-    goto :goto_1
++    goto :goto_2
+ 
+     :pswitch_0
+     const/16 p0, 0x6d
+@@ -301,7 +386,7 @@
+ 
+     move-result p0
+ 
+-    goto :goto_1
++    goto :goto_2
+ 
+     :pswitch_1
+     const/16 p0, 0x6c
+@@ -310,7 +395,7 @@
+ 
+     move-result p0
+ 
+-    goto :goto_1
++    goto :goto_2
+ 
+     :pswitch_2
+     const/16 p0, 0x1b
+@@ -319,7 +404,7 @@
+ 
+     move-result p0
+ 
+-    goto :goto_1
++    goto :goto_2
+ 
+     :pswitch_3
+     const/4 p0, 0x5
+@@ -328,7 +413,7 @@
+ 
+     move-result p0
+ 
+-    goto :goto_1
++    goto :goto_2
+ 
+     :pswitch_4
+     const/16 p0, 0x29
+@@ -337,14 +422,14 @@
+ 
+     move-result p0
+ 
+-    goto :goto_1
++    goto :goto_2
+ 
+     :pswitch_5
+     invoke-static {v2}, Landroid/view/HapticFeedbackConstants;->semGetVibrationIndex(I)I
+ 
+     move-result p0
+ 
+-    goto :goto_1
++    goto :goto_2
+ 
+     :cond_3
+     :pswitch_6
+@@ -354,7 +439,7 @@
+ 
+     move-result p0
+ 
+-    goto :goto_1
++    goto :goto_2
+ 
+     :cond_4
+     const/16 p0, 0x21
+@@ -363,10 +448,10 @@
+ 
+     move-result p0
+ 
+-    :goto_1
++    :goto_2
+     if-eq p0, v1, :cond_5
+ 
+-    invoke-static {p0, v1}, Landroid/os/VibrationEffect;->semCreateHaptic(II)Landroid/os/VibrationEffect;
++    invoke-static {p0}, Lcom/android/server/vibrator/HapticFeedbackVibrationProvider;->createTimelmPredefinedHaptic(I)Landroid/os/VibrationEffect;
+ 
+     move-result-object p0
+ 
+@@ -377,8 +462,6 @@
+ 
+     return-object p0
+ 
+-    nop
+-
+     :pswitch_data_0
+     .packed-switch 0x3
+         :pswitch_5
+diff --git a/smali_classes2/com/android/server/vibrator/SemDcVibration.smali b/smali_classes2/com/android/server/vibrator/SemDcVibration.smali
+index e91f16a..0735d9f 100644
+--- a/smali_classes2/com/android/server/vibrator/SemDcVibration.smali
++++ b/smali_classes2/com/android/server/vibrator/SemDcVibration.smali
+@@ -18,13 +18,9 @@
+     return-object p0
+ 
+     :cond_0
+-    iget v0, p0, Lcom/android/server/vibrator/SemVibration;->mMagnitude:I
++    iget v0, p0, Lcom/android/server/vibrator/SemVibration;->mIndex:I
+ 
+-    int-to-long v0, v0
+-
+-    const/4 v2, -0x1
+-
+-    invoke-static {v0, v1, v2}, Landroid/os/VibrationEffect;->createOneShot(JI)Landroid/os/VibrationEffect;
++    invoke-static {v0}, Lcom/android/server/vibrator/HapticFeedbackVibrationProvider;->createTimelmPredefinedHaptic(I)Landroid/os/VibrationEffect;
+ 
+     move-result-object v0
+ 
+diff --git a/smali_classes2/com/android/server/vibrator/VibratorController$NativeWrapper.smali b/smali_classes2/com/android/server/vibrator/VibratorController$NativeWrapper.smali
+index e1806ec..eb500eb 100644
+--- a/smali_classes2/com/android/server/vibrator/VibratorController$NativeWrapper.smali
++++ b/smali_classes2/com/android/server/vibrator/VibratorController$NativeWrapper.smali
+@@ -184,15 +184,11 @@
+ .end method
+ 
+ .method public final getAmplitudeList(I)[I
+-    .locals 2
+-
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
+-
+-    invoke-static {v0, v1, p1}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->getAmplitudeList(JI)[I
++    .locals 1
+ 
+-    move-result-object p0
++    const/4 v0, 0x0
+ 
+-    return-object p0
++    return-object v0
+ .end method
+ 
+ .method public final getInfo(Landroid/os/VibratorInfo$Builder;)Z
+@@ -208,27 +204,19 @@
+ .end method
+ 
+ .method public final getNumberOfPrebakedHapticPattern()I
+-    .locals 2
+-
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
++    .locals 1
+ 
+-    invoke-static {v0, v1}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->getNumberOfPrebakedHapticPattern(J)I
++    const/4 v0, 0x0
+ 
+-    move-result p0
+-
+-    return p0
++    return v0
+ .end method
+ 
+ .method public final hasFeature(Ljava/lang/String;)Z
+-    .locals 2
++    .locals 1
+ 
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
+-
+-    invoke-static {v0, v1, p1}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->hasFeature(JLjava/lang/String;)Z
+-
+-    move-result p0
++    const/4 v0, 0x0
+ 
+-    return p0
++    return v0
+ .end method
+ 
+ .method public final init(ILcom/android/server/vibrator/HalVibrator$Callbacks;)V
+@@ -317,37 +305,19 @@
+ .end method
+ 
+ .method public final performCommonInputff([IZI)V
+-    .locals 2
+-
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
+-
+-    invoke-static {v0, v1, p1, p2, p3}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->performCommonInputff(J[IZI)V
++    .locals 0
+ 
+     return-void
+ .end method
+ 
+ .method public final performHapticEngine([II)V
+-    .locals 2
+-
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
+-
+-    invoke-static {v0, v1, p1, p2}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->performHapticEngine(J[II)V
++    .locals 0
+ 
+     return-void
+ .end method
+ 
+ .method public final performPrebakedHapticPattern(JJZ)V
+-    .locals 7
+-
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
+-
+-    move-wide v2, p1
+-
+-    move-wide v4, p3
+-
+-    move v6, p5
+-
+-    invoke-static/range {v0 .. v6}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->performPrebakedHapticPattern(JJJZ)V
++    .locals 0
+ 
+     return-void
+ .end method
+@@ -377,23 +347,11 @@
+ .end method
+ 
+ .method public final sehPerformEffect(JJLcom/android/server/vibrator/Vibration;Z)J
+-    .locals 8
+-
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
+-
+-    move-wide v2, p1
+-
+-    move-wide v4, p3
+-
+-    move-object v6, p5
+-
+-    move v7, p6
+-
+-    invoke-static/range {v0 .. v7}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->sehPerformEffect(JJJLcom/android/server/vibrator/Vibration;Z)J
++    .locals 2
+ 
+-    move-result-wide p0
++    const-wide/16 v0, 0x0
+ 
+-    return-wide p0
++    return-wide v0
+ .end method
+ 
+ .method public final setAmplitude(F)V
+@@ -417,147 +375,95 @@
+ .end method
+ 
+ .method public final setFoldState(Z)V
+-    .locals 2
+-
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
+-
+-    invoke-static {v0, v1, p1}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->setFoldState(JZ)V
++    .locals 0
+ 
+     return-void
+ .end method
+ 
+ .method public final setForceTouchAmplitude(J)V
+-    .locals 2
+-
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
+-
+-    invoke-static {v0, v1, p1, p2}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->setForceTouchAmplitude(JJ)V
++    .locals 0
+ 
+     return-void
+ .end method
+ 
+ .method public final setFrequencyType(J)V
+-    .locals 2
+-
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
+-
+-    invoke-static {v0, v1, p1, p2}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->setFrequencyType(JJ)V
++    .locals 0
+ 
+     return-void
+ .end method
+ 
+ .method public final setIntensity(J)V
+-    .locals 2
+-
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
+-
+-    invoke-static {v0, v1, p1, p2}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->setIntensity(JJ)V
++    .locals 0
+ 
+     return-void
+ .end method
+ 
+ .method public final setTentState(Z)V
+-    .locals 2
+-
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
+-
+-    invoke-static {v0, v1, p1}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->setTentState(JZ)V
++    .locals 0
+ 
+     return-void
+ .end method
+ 
+ .method public final supportIntensityControl()Z
+-    .locals 2
+-
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
++    .locals 1
+ 
+-    invoke-static {v0, v1}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->supportIntensityControl(J)Z
++    const/4 v0, 0x0
+ 
+-    move-result p0
+-
+-    return p0
++    return v0
+ .end method
+ 
+ .method public final supportsEnhancedSamsungHapticPattern()Z
+-    .locals 2
+-
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
++    .locals 1
+ 
+-    invoke-static {v0, v1}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->supportsEnhancedSamsungHapticPattern(J)Z
++    const/4 v0, 0x0
+ 
+-    move-result p0
+-
+-    return p0
++    return v0
+ .end method
+ 
+ .method public final supportsFoldState()Z
+-    .locals 2
++    .locals 1
+ 
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
+-
+-    invoke-static {v0, v1}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->supportsFoldState(J)Z
+-
+-    move-result p0
++    const/4 v0, 0x0
+ 
+-    return p0
++    return v0
+ .end method
+ 
+ .method public final supportsFrequencyControl()Z
+-    .locals 2
++    .locals 1
+ 
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
++    const/4 v0, 0x0
+ 
+-    invoke-static {v0, v1}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->supportsFrequencyControl(J)Z
+-
+-    move-result p0
+-
+-    return p0
++    return v0
+ .end method
+ 
+ .method public final supportsHapticEngine()Z
+-    .locals 2
+-
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
++    .locals 1
+ 
+-    invoke-static {v0, v1}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->supportsHapticEngine(J)Z
++    const/4 v0, 0x0
+ 
+-    move-result p0
+-
+-    return p0
++    return v0
+ .end method
+ 
+ .method public final supportsHasFeature()Z
+-    .locals 2
+-
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
+-
+-    invoke-static {v0, v1}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->supportsHasFeature(J)Z
++    .locals 1
+ 
+-    move-result p0
++    const/4 v0, 0x0
+ 
+-    return p0
++    return v0
+ .end method
+ 
+ .method public final supportsPrebakedHapticPattern()Z
+-    .locals 2
++    .locals 1
+ 
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
+-
+-    invoke-static {v0, v1}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->supportsPrebakedHapticPattern(J)Z
+-
+-    move-result p0
++    const/4 v0, 0x0
+ 
+-    return p0
++    return v0
+ .end method
+ 
+ .method public final supportsTentState()Z
+-    .locals 2
+-
+-    iget-wide v0, p0, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->mNativePtr:J
++    .locals 1
+ 
+-    invoke-static {v0, v1}, Lcom/android/server/vibrator/VibratorController$NativeWrapper;->supportsTentState(J)Z
++    const/4 v0, 0x0
+ 
+-    move-result p0
+-
+-    return p0
++    return v0
+ .end method
+diff --git a/smali_classes2/com/android/server/wm/SystemGesturesPointerEventListener.smali b/smali_classes2/com/android/server/wm/SystemGesturesPointerEventListener.smali
+index 13bcfe6..81c70ef 100644
+--- a/smali_classes2/com/android/server/wm/SystemGesturesPointerEventListener.smali
++++ b/smali_classes2/com/android/server/wm/SystemGesturesPointerEventListener.smali
+@@ -31,6 +31,8 @@
+ 
+ .field public mHandler:Lcom/android/server/wm/DisplayPolicy$PolicyHandler;
+ 
++.field public mInFodTouch:Z
++
+ .field public mIsHoverOnTaskbar:Z
+ 
+ .field public mLastFlingTime:J
+@@ -444,6 +446,130 @@
+     return v2
+ .end method
+ 
++.method public final handleTimelmFodTouch(Landroid/view/MotionEvent;)V
++    .locals 7
++
++    invoke-virtual {p1}, Landroid/view/MotionEvent;->isTouchEvent()Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    return-void
++
++    :cond_0
++    invoke-virtual {p1}, Landroid/view/MotionEvent;->getActionMasked()I
++
++    move-result v0
++
++    invoke-virtual {p1}, Landroid/view/MotionEvent;->getRawX()F
++
++    move-result v1
++
++    invoke-virtual {p1}, Landroid/view/MotionEvent;->getRawY()F
++
++    move-result v2
++
++    const/4 v3, 0x1
++
++    const/4 v4, 0x0
++
++    if-nez v0, :cond_1
++
++    const/high16 v5, 0x43d20000    # 420.0f
++
++    cmpl-float v5, v1, v5
++
++    if-ltz v5, :cond_4
++
++    const/high16 v5, 0x44250000    # 660.0f
++
++    cmpg-float v5, v1, v5
++
++    if-gtz v5, :cond_4
++
++    const v5, 0x4502a000    # 2090.0f
++
++    cmpl-float v5, v2, v5
++
++    if-ltz v5, :cond_4
++
++    const v5, 0x4511f000    # 2335.0f
++
++    cmpg-float v5, v2, v5
++
++    if-gtz v5, :cond_4
++
++    iput-boolean v3, p0, Lcom/android/server/wm/SystemGesturesPointerEventListener;->mInFodTouch:Z
++
++    const/16 v5, 0xf
++
++    goto :goto_0
++
++    :cond_1
++    if-eq v0, v3, :cond_2
++
++    const/4 v5, 0x3
++
++    if-eq v0, v5, :cond_2
++
++    return-void
++
++    :cond_2
++    iget-boolean v5, p0, Lcom/android/server/wm/SystemGesturesPointerEventListener;->mInFodTouch:Z
++
++    if-nez v5, :cond_3
++
++    return-void
++
++    :cond_3
++    iput-boolean v4, p0, Lcom/android/server/wm/SystemGesturesPointerEventListener;->mInFodTouch:Z
++
++    const/16 v5, 0x10
++
++    :goto_0
++    :try_start_0
++    new-instance v0, Landroid/content/Intent;
++
++    const-string v6, "com.samsung.android.fingerprint.action.FINGER_ON_DISPLAY"
++
++    invoke-direct {v0, v6}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
++
++    const-string/jumbo v6, "info"
++
++    invoke-virtual {v0, v6, v5}, Landroid/content/Intent;->putExtra(Ljava/lang/String;I)Landroid/content/Intent;
++
++    const/4 v5, 0x2
++
++    new-array v5, v5, [F
++
++    aput v1, v5, v4
++
++    aput v2, v5, v3
++
++    const-string/jumbo v6, "location"
++
++    invoke-virtual {v0, v6, v5}, Landroid/content/Intent;->putExtra(Ljava/lang/String;[F)Landroid/content/Intent;
++
++    const v5, 0x10000020
++
++    invoke-virtual {v0, v5}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
++
++    iget-object v5, p0, Lcom/android/server/wm/SystemGesturesPointerEventListener;->mContext:Landroid/content/Context;
++
++    sget-object v6, Landroid/os/UserHandle;->CURRENT:Landroid/os/UserHandle;
++
++    const-string v1, "com.samsung.android.permission.BROADCAST_QUICKACCESS"
++
++    invoke-virtual {v5, v0, v6, v1}, Landroid/content/Context;->sendBroadcastAsUser(Landroid/content/Intent;Landroid/os/UserHandle;Ljava/lang/String;)V
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    :catch_0
++    :cond_4
++    return-void
++.end method
++
+ .method public final onConfigurationChanged()V
+     .locals 5
+ 
+@@ -622,6 +748,8 @@
+ 
+     move-object/from16 v6, p1
+ 
++    invoke-virtual {v0, v6}, Lcom/android/server/wm/SystemGesturesPointerEventListener;->handleTimelmFodTouch(Landroid/view/MotionEvent;)V
++
+     iget-object v1, v0, Lcom/android/server/wm/SystemGesturesPointerEventListener;->mGestureDetector:Lcom/android/server/wm/SystemGesturesPointerEventListener$1;
+ 
+     if-eqz v1, :cond_0
+diff --git a/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService.smali b/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService.smali
+index f1ecf08..f1ff8e0 100644
+--- a/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService.smali
++++ b/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService.smali
+@@ -1340,6 +1340,504 @@
+     throw v0
+ .end method
+ 
++.method private static applyTimelmNightMatrix(ZI)V
++    .locals 5
++
++    :try_start_0
++    const-class v0, Lcom/android/server/display/color/DisplayTransformManager;
++
++    invoke-static {v0}, Lcom/android/server/LocalServices;->getService(Ljava/lang/Class;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Lcom/android/server/display/color/DisplayTransformManager;
++
++    if-nez v0, :cond_0
++
++    return-void
++
++    :cond_0
++    const/16 v1, 0x64
++
++    if-nez p0, :cond_1
++
++    const/4 v2, 0x0
++
++    invoke-virtual {v0, v1, v2}, Lcom/android/server/display/color/DisplayTransformManager;->setColorMatrix(I[F)V
++
++    return-void
++
++    :cond_1
++    if-gez p1, :cond_2
++
++    const/4 p1, 0x0
++
++    :cond_2
++    const/16 v2, 0xa
++
++    if-le p1, v2, :cond_3
++
++    const/16 p1, 0xa
++
++    :cond_3
++    const/16 v2, 0x10
++
++    new-array v2, v2, [F
++
++    const/high16 v3, 0x3f800000    # 1.0f
++
++    const/4 v4, 0x0
++
++    aput v3, v2, v4
++
++    const/16 v4, 0xf
++
++    aput v3, v2, v4
++
++    int-to-float v3, p1
++
++    const v4, 0x3cb43958    # 0.022f
++
++    mul-float/2addr v4, v3
++
++    const v3, 0x3f75c28f    # 0.96f
++
++    sub-float/2addr v3, v4
++
++    const/4 v4, 0x5
++
++    aput v3, v2, v4
++
++    int-to-float v3, p1
++
++    const v4, 0x3d449ba6    # 0.048f
++
++    mul-float/2addr v4, v3
++
++    const v3, 0x3f59999a    # 0.85f
++
++    sub-float/2addr v3, v4
++
++    const/16 v4, 0xa
++
++    aput v3, v2, v4
++
++    invoke-virtual {v0, v1, v2}, Lcom/android/server/display/color/DisplayTransformManager;->setColorMatrix(I[F)V
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_0
++
++    :catch_0
++    move-exception v0
++
++    :goto_0
++    return-void
++.end method
++
++.method private static applyTimelmScreenMode(I)V
++    .locals 5
++
++    :try_start_0
++    const-class v0, Lcom/android/server/display/color/DisplayTransformManager;
++
++    invoke-static {v0}, Lcom/android/server/LocalServices;->getService(Ljava/lang/Class;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Lcom/android/server/display/color/DisplayTransformManager;
++
++    if-nez v0, :cond_0
++
++    return-void
++
++    :cond_0
++    const/16 v1, 0x96
++
++    const/4 v2, 0x3
++
++    if-ne p0, v2, :cond_1
++
++    const/4 v2, 0x0
++
++    invoke-virtual {v0, v1, v2}, Lcom/android/server/display/color/DisplayTransformManager;->setColorMatrix(I[F)V
++
++    const/16 v1, 0xa0
++
++    invoke-virtual {v0, v1, v2}, Lcom/android/server/display/color/DisplayTransformManager;->setColorMatrix(I[F)V
++
++    return-void
++
++    :cond_1
++    const/16 v2, 0x10
++
++    new-array v2, v2, [F
++
++    const v3, 0x3f94284e    # 1.15748f
++
++    const/4 v4, 0x0
++
++    aput v3, v2, v4
++
++    const v3, -0x42d1d5b0
++
++    const/4 v4, 0x1
++
++    aput v3, v2, v4
++
++    const/4 v4, 0x2
++
++    aput v3, v2, v4
++
++    const v3, -0x41ed88fe
++
++    const/4 v4, 0x4
++
++    aput v3, v2, v4
++
++    const/4 v4, 0x6
++
++    aput v3, v2, v4
++
++    const v3, 0x3f874a77
++
++    const/4 v4, 0x5
++
++    aput v3, v2, v4
++
++    const v3, -0x439369d0
++
++    const/16 v4, 0x8
++
++    aput v3, v2, v4
++
++    const/16 v4, 0x9
++
++    aput v3, v2, v4
++
++    const v3, 0x3f97c097
++
++    const/16 v4, 0xa
++
++    aput v3, v2, v4
++
++    const/high16 v3, 0x3f800000    # 1.0f
++
++    const/16 v4, 0xf
++
++    aput v3, v2, v4
++
++    invoke-virtual {v0, v1, v2}, Lcom/android/server/display/color/DisplayTransformManager;->setColorMatrix(I[F)V
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_0
++
++    :catch_0
++    move-exception v0
++
++    :goto_0
++    return-void
++.end method
++
++.method private static applyTimelmWhiteBalance(IIIII)V
++    .locals 7
++
++    :try_start_0
++    const-class v0, Lcom/android/server/display/color/DisplayTransformManager;
++
++    invoke-static {v0}, Lcom/android/server/LocalServices;->getService(Ljava/lang/Class;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Lcom/android/server/display/color/DisplayTransformManager;
++
++    if-nez v0, :cond_0
++
++    return-void
++
++    :cond_0
++    const/16 v1, 0xa0
++
++    const/4 v2, 0x3
++
++    if-ne p0, v2, :cond_1
++
++    const/4 v2, 0x0
++
++    invoke-virtual {v0, v1, v2}, Lcom/android/server/display/color/DisplayTransformManager;->setColorMatrix(I[F)V
++
++    return-void
++
++    :cond_1
++    const/4 v2, 0x2
++
++    if-ne p1, v2, :cond_2
++
++    if-nez p2, :cond_2
++
++    if-nez p3, :cond_2
++
++    if-nez p4, :cond_2
++
++    const/4 v2, 0x0
++
++    invoke-virtual {v0, v1, v2}, Lcom/android/server/display/color/DisplayTransformManager;->setColorMatrix(I[F)V
++
++    return-void
++
++    :cond_2
++    const/high16 v2, 0x3f800000    # 1.0f
++
++    const/high16 v3, 0x3f800000    # 1.0f
++
++    const/high16 v4, 0x3f800000    # 1.0f
++
++    add-int/lit8 v5, p1, -0x2
++
++    if-gez v5, :cond_3
++
++    neg-int v5, v5
++
++    int-to-float v5, v5
++
++    const v6, 0x3d6147ae    # 0.055f
++
++    mul-float/2addr v6, v5
++
++    sub-float/2addr v2, v6
++
++    const v6, 0x3ca3d70a    # 0.02f
++
++    mul-float/2addr v6, v5
++
++    sub-float/2addr v3, v6
++
++    goto :goto_0
++
++    :cond_3
++    if-lez v5, :cond_4
++
++    int-to-float v5, v5
++
++    const v6, 0x3da3d70a    # 0.08f
++
++    mul-float/2addr v6, v5
++
++    sub-float/2addr v4, v6
++
++    const v6, 0x3ccccccd    # 0.025f
++
++    mul-float/2addr v6, v5
++
++    sub-float/2addr v3, v6
++
++    :cond_4
++    :goto_0
++    const v6, 0x3c9374bc    # 0.018f
++
++    int-to-float v5, p2
++
++    mul-float/2addr v5, v6
++
++    add-float/2addr v2, v5
++
++    int-to-float v5, p3
++
++    mul-float/2addr v5, v6
++
++    add-float/2addr v3, v5
++
++    int-to-float v5, p4
++
++    mul-float/2addr v5, v6
++
++    add-float/2addr v4, v5
++
++    const/high16 v5, 0x3f000000    # 0.5f
++
++    const/high16 v6, 0x3f800000    # 1.0f
++
++    invoke-static {v2, v5}, Ljava/lang/Math;->max(FF)F
++
++    move-result v2
++
++    invoke-static {v2, v6}, Ljava/lang/Math;->min(FF)F
++
++    move-result v2
++
++    invoke-static {v3, v5}, Ljava/lang/Math;->max(FF)F
++
++    move-result v3
++
++    invoke-static {v3, v6}, Ljava/lang/Math;->min(FF)F
++
++    move-result v3
++
++    invoke-static {v4, v5}, Ljava/lang/Math;->max(FF)F
++
++    move-result v4
++
++    invoke-static {v4, v6}, Ljava/lang/Math;->min(FF)F
++
++    move-result v4
++
++    const/16 v5, 0x10
++
++    new-array v5, v5, [F
++
++    const/4 v6, 0x0
++
++    aput v2, v5, v6
++
++    const/4 v6, 0x5
++
++    aput v3, v5, v6
++
++    const/16 v6, 0xa
++
++    aput v4, v5, v6
++
++    const/high16 v2, 0x3f800000    # 1.0f
++
++    const/16 v6, 0xf
++
++    aput v2, v5, v6
++
++    invoke-virtual {v0, v1, v5}, Lcom/android/server/display/color/DisplayTransformManager;->setColorMatrix(I[F)V
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_1
++
++    :catch_0
++    move-exception v0
++
++    :goto_1
++    return-void
++.end method
++
++.method private static applyTimelmWhiteRgbOffsets(III)V
++    .locals 6
++
++    :try_start_0
++    const-class v0, Lcom/android/server/display/color/DisplayTransformManager;
++
++    invoke-static {v0}, Lcom/android/server/LocalServices;->getService(Ljava/lang/Class;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Lcom/android/server/display/color/DisplayTransformManager;
++
++    if-nez v0, :cond_0
++
++    return-void
++
++    :cond_0
++    const/16 v1, 0xa0
++
++    if-nez p0, :cond_1
++
++    if-nez p1, :cond_1
++
++    if-nez p2, :cond_1
++
++    const/4 v2, 0x0
++
++    invoke-virtual {v0, v1, v2}, Lcom/android/server/display/color/DisplayTransformManager;->setColorMatrix(I[F)V
++
++    return-void
++
++    :cond_1
++    const v5, 0x3b23d70a    # 0.0025f
++
++    const/high16 v2, 0x3f800000    # 1.0f
++
++    int-to-float v3, p0
++
++    mul-float/2addr v3, v5
++
++    add-float/2addr v2, v3
++
++    const/high16 v3, 0x3f800000    # 1.0f
++
++    int-to-float v4, p1
++
++    mul-float/2addr v4, v5
++
++    add-float/2addr v3, v4
++
++    const/high16 v4, 0x3f800000    # 1.0f
++
++    int-to-float v5, p2
++
++    const p0, 0x3b23d70a    # 0.0025f
++
++    mul-float/2addr v5, p0
++
++    add-float/2addr v4, v5
++
++    const/high16 v5, 0x3f000000    # 0.5f
++
++    const/high16 p0, 0x3f800000    # 1.0f
++
++    invoke-static {v2, v5}, Ljava/lang/Math;->max(FF)F
++
++    move-result v2
++
++    invoke-static {v2, p0}, Ljava/lang/Math;->min(FF)F
++
++    move-result v2
++
++    invoke-static {v3, v5}, Ljava/lang/Math;->max(FF)F
++
++    move-result v3
++
++    invoke-static {v3, p0}, Ljava/lang/Math;->min(FF)F
++
++    move-result v3
++
++    invoke-static {v4, v5}, Ljava/lang/Math;->max(FF)F
++
++    move-result v4
++
++    invoke-static {v4, p0}, Ljava/lang/Math;->min(FF)F
++
++    move-result v4
++
++    const/16 v5, 0x10
++
++    new-array v5, v5, [F
++
++    const/4 p1, 0x0
++
++    aput v2, v5, p1
++
++    const/4 p1, 0x5
++
++    aput v3, v5, p1
++
++    const/16 p1, 0xa
++
++    aput v4, v5, p1
++
++    const/16 p1, 0xf
++
++    aput p0, v5, p1
++
++    invoke-virtual {v0, v1, v5}, Lcom/android/server/display/color/DisplayTransformManager;->setColorMatrix(I[F)V
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_0
++
++    :catch_0
++    move-exception v0
++
++    :goto_0
++    return-void
++.end method
++
+ .method public static sysfsWrite(ILjava/lang/String;)Z
+     .locals 2
+ 
+@@ -3821,6 +4319,8 @@
+ .method public final setNightMode(ZI)Z
+     .locals 17
+ 
++    invoke-static/range {p1 .. p2}, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->applyTimelmNightMatrix(ZI)V
++
+     move-object/from16 v0, p0
+ 
+     move/from16 v1, p1
+@@ -4398,6 +4898,8 @@
+ .method public final setScreenMode(I)Z
+     .locals 3
+ 
++    invoke-static/range {p1 .. p1}, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->applyTimelmScreenMode(I)V
++
+     iget-boolean v0, p0, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->mSupportScreenMode:Z
+ 
+     if-nez v0, :cond_0
+@@ -4484,6 +4986,8 @@
+ .method public final setWhiteRGB(IIIIII)Z
+     .locals 8
+ 
++    invoke-static/range {p1 .. p3}, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->applyTimelmWhiteRgbOffsets(III)V
++
+     const-string/jumbo v0, "setWhiteRGB("
+ 
+     const-string v1, ","

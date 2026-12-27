@@ -1,0 +1,92 @@
+From: timelm-port
+Subject: [PATCH] 0001-timelm-nfc-bypass
+
+diff --git a/smali/androidx/constraintlayout/core/LinearSystem.smali b/smali/androidx/constraintlayout/core/LinearSystem.smali
+index 5f81e68..a9f49ea 100644
+--- a/smali/androidx/constraintlayout/core/LinearSystem.smali
++++ b/smali/androidx/constraintlayout/core/LinearSystem.smali
+@@ -16,7 +16,7 @@
+ 
+ .field public static USE_BASIC_SYNONYMS:Z = true
+ 
+-.field public static USE_DEPENDENCY_ORDERING:Z = false
++.field public static USE_DEPENDENCY_ORDERING:Z
+ 
+ 
+ # instance fields
+diff --git a/smali/androidx/fragment/app/FragmentManager.smali b/smali/androidx/fragment/app/FragmentManager.smali
+index 9c6c137..f3579f0 100644
+--- a/smali/androidx/fragment/app/FragmentManager.smali
++++ b/smali/androidx/fragment/app/FragmentManager.smali
+@@ -4,7 +4,7 @@
+ 
+ 
+ # static fields
+-.field private static DEBUG:Z = false
++.field private static DEBUG:Z
+ 
+ 
+ # instance fields
+diff --git a/smali/androidx/recyclerview/widget/RecyclerView.smali b/smali/androidx/recyclerview/widget/RecyclerView.smali
+index 43fb333..92f1d5d 100644
+--- a/smali/androidx/recyclerview/widget/RecyclerView.smali
++++ b/smali/androidx/recyclerview/widget/RecyclerView.smali
+@@ -14,13 +14,13 @@
+ 
+ .field private static final NESTED_SCROLLING_ATTRS:[I
+ 
+-.field static sDebugAssertionsEnabled:Z = false
++.field static sDebugAssertionsEnabled:Z
+ 
+ .field static final sDefaultEdgeEffectFactory:Landroidx/recyclerview/widget/RecyclerView$StretchEdgeEffectFactory;
+ 
+ .field static final sQuinticInterpolator:Landroid/view/animation/Interpolator;
+ 
+-.field static sVerboseLoggingEnabled:Z = false
++.field static sVerboseLoggingEnabled:Z
+ 
+ 
+ # instance fields
+diff --git a/smali/com/samsung/android/nfc/core/SamsungExtension.smali b/smali/com/samsung/android/nfc/core/SamsungExtension.smali
+index 35d832e..888d65c 100644
+--- a/smali/com/samsung/android/nfc/core/SamsungExtension.smali
++++ b/smali/com/samsung/android/nfc/core/SamsungExtension.smali
+@@ -1196,11 +1196,8 @@
+ 
+     const/4 v0, 0x1
+ 
+-    if-eqz p0, :cond_0
+-
+     return v0
+ 
+-    :cond_0
+     new-instance p0, Ljava/io/File;
+ 
+     const-string v1, "/sys/class/nfc/nfc_support"
+@@ -1217,22 +1214,22 @@
+ 
+     move-result p0
+ 
+-    if-nez p0, :cond_2
++    if-nez p0, :cond_1
+ 
+     invoke-virtual {v1}, Ljava/io/File;->exists()Z
+ 
+     move-result p0
+ 
+-    if-eqz p0, :cond_1
++    if-eqz p0, :cond_0
+ 
+     goto :goto_0
+ 
+-    :cond_1
++    :cond_0
+     const/4 p0, 0x0
+ 
+     return p0
+ 
+-    :cond_2
++    :cond_1
+     :goto_0
+     return v0
+ .end method

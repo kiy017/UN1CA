@@ -1,0 +1,3 @@
+name=LG V60 (timelm) Android 17 SELinux Enforcing compatibility
+author=timelm-port
+description=Adds LGE 202604 public type stubs, Samsung OEM UID seapp_contexts, Enforcing allow rules, and persist.sys.sec_subid property context.

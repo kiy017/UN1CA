@@ -1,0 +1,586 @@
+From: timelm-port
+Subject: [PATCH] 0001-timelm-telephony-patches
+
+diff --git a/smali/com/android/internal/telephony/RILUtils.smali b/smali/com/android/internal/telephony/RILUtils.smali
+index 972aa6a..4c2a5b9 100644
+--- a/smali/com/android/internal/telephony/RILUtils.smali
++++ b/smali/com/android/internal/telephony/RILUtils.smali
+@@ -14998,6 +14998,21 @@
+ 
+     iput p0, v0, Landroid/hardware/radio/data/DataProfileInfo;->profileId:I
+ 
++    iget p0, v0, Landroid/hardware/radio/data/DataProfileInfo;->supportedApnTypesBitmap:I
++
++    and-int/lit8 p0, p0, 0x40
++
++    if-eqz p0, :cond_1
++
++    const/4 p0, 0x1
++
++    iput-boolean p0, v0, Landroid/hardware/radio/data/DataProfileInfo;->persistent:Z
++
++    const/4 p0, 0x2
++
++    iput p0, v0, Landroid/hardware/radio/data/DataProfileInfo;->profileId:I
++
++    :cond_1
+     return-object v0
+ .end method
+ 
+diff --git a/smali/com/android/internal/telephony/RilMonitor.smali b/smali/com/android/internal/telephony/RilMonitor.smali
+index b6fb4ec..b75ece7 100644
+--- a/smali/com/android/internal/telephony/RilMonitor.smali
++++ b/smali/com/android/internal/telephony/RilMonitor.smali
+@@ -984,11 +984,7 @@
+ 
+     invoke-direct {p0, v0}, Lcom/android/internal/telephony/RilMonitor;->log(Ljava/lang/String;)V
+ 
+-    const-string v0, "ctl.restart"
+-
+-    const-string v1, "ril-daemon"
+-
+-    invoke-static {v0, v1}, Landroid/os/SystemProperties;->set(Ljava/lang/String;Ljava/lang/String;)V
++    nop
+ 
+     monitor-exit p1
+     :try_end_0
+diff --git a/smali/com/android/internal/telephony/SemTelephonyComponentFactory.smali b/smali/com/android/internal/telephony/SemTelephonyComponentFactory.smali
+index ca47f7f..3112cd0 100644
+--- a/smali/com/android/internal/telephony/SemTelephonyComponentFactory.smali
++++ b/smali/com/android/internal/telephony/SemTelephonyComponentFactory.smali
+@@ -33,11 +33,7 @@
+ 
+     invoke-static {p0, v0}, Lcom/android/telephony/Rlog;->d(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    const-string p0, "ctl.restart"
+-
+-    const-string v0, "ril-daemon"
+-
+-    invoke-static {p0, v0}, Landroid/os/SystemProperties;->set(Ljava/lang/String;Ljava/lang/String;)V
++    nop
+ 
+     :cond_0
+     return-void
+diff --git a/smali/com/android/internal/telephony/ServiceStateTracker.smali b/smali/com/android/internal/telephony/ServiceStateTracker.smali
+index 452e433..049dfb0 100644
+--- a/smali/com/android/internal/telephony/ServiceStateTracker.smali
++++ b/smali/com/android/internal/telephony/ServiceStateTracker.smali
+@@ -3935,7 +3935,7 @@
+ 
+     const/4 v1, 0x0
+ 
+-    if-nez v0, :cond_3
++    if-nez v0, :cond_4
+ 
+     instance-of v0, p1, Landroid/telephony/CellIdentityLte;
+ 
+@@ -3979,7 +3979,7 @@
+ 
+     move-result v2
+ 
+-    if-eqz v2, :cond_3
++    if-eqz v2, :cond_4
+ 
+     invoke-interface {p0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+ 
+@@ -3999,8 +3999,17 @@
+ 
+     move-result v3
+ 
+-    if-ne v3, v0, :cond_2
++    if-eq v3, v0, :cond_3
++
++    const/16 v4, 0xd
++
++    if-ne v0, v4, :cond_2
+ 
++    const/16 v4, 0x13
++
++    if-ne v3, v4, :cond_2
++
++    :cond_3
+     invoke-virtual {v2}, Landroid/telephony/PhysicalChannelConfig;->getPhysicalCellId()I
+ 
+     move-result v3
+@@ -4009,7 +4018,7 @@
+ 
+     return-object v2
+ 
+-    :cond_3
++    :cond_4
+     :goto_1
+     return-object v1
+ .end method
+@@ -10405,18 +10414,22 @@
+ 
+     move-result v3
+ 
++    invoke-virtual {p1}, Landroid/telephony/ServiceState;->getCellBandwidths()[I
++
++    move-result-object p0
++
+     if-eqz p0, :cond_1
+ 
+-    const-string v4, "CA_ENABLED"
++    array-length p0, p0
+ 
+-    invoke-virtual {p0, v4}, Lcom/android/internal/telephony/VendorConfigurationTracker;->getConfigDataAsBool(Ljava/lang/String;)Z
++    if-le p0, v1, :cond_1
+ 
+-    move-result p0
++    const/4 p0, 0x1
+ 
+     goto :goto_0
+ 
+     :cond_1
+-    move p0, v3
++    const/4 p0, 0x0
+ 
+     :goto_0
+     if-eq v3, p0, :cond_2
+@@ -14775,6 +14788,14 @@
+ 
+     or-int/2addr v0, v3
+ 
++    iget-object v1, p0, Lcom/android/internal/telephony/ServiceStateTracker;->mSS:Landroid/telephony/ServiceState;
++
++    invoke-direct {p0, v1}, Lcom/android/internal/telephony/ServiceStateTracker;->updateCarrierAggregationWithVendorConfig(Landroid/telephony/ServiceState;)Z
++
++    move-result v1
++
++    or-int/2addr v0, v1
++
+     iget-object v1, p0, Lcom/android/internal/telephony/ServiceStateTracker;->mPhone:Lcom/android/internal/telephony/GsmCdmaPhone;
+ 
+     invoke-virtual {v1, p1}, Lcom/android/internal/telephony/Phone;->notifyPhysicalChannelConfig(Ljava/util/List;)V
+@@ -16123,8 +16144,6 @@
+ 
+     return-void
+ 
+-    nop
+-
+     :pswitch_data_0
+     .packed-switch 0xe
+         :pswitch_16
+diff --git a/smali/com/android/internal/telephony/data/DataProfileManager.smali b/smali/com/android/internal/telephony/data/DataProfileManager.smali
+index 5c2018a..0d05065 100644
+--- a/smali/com/android/internal/telephony/data/DataProfileManager.smali
++++ b/smali/com/android/internal/telephony/data/DataProfileManager.smali
+@@ -4247,7 +4247,7 @@
+     return p0
+ 
+     :cond_2
+-    const/4 p0, 0x0
++    const/4 p0, 0x1
+ 
+     return p0
+ .end method
+diff --git a/smali/com/android/internal/telephony/gsm/GsmSMSDispatcher.smali b/smali/com/android/internal/telephony/gsm/GsmSMSDispatcher.smali
+index b51aa24..58d986f 100644
+--- a/smali/com/android/internal/telephony/gsm/GsmSMSDispatcher.smali
++++ b/smali/com/android/internal/telephony/gsm/GsmSMSDispatcher.smali
+@@ -2460,7 +2460,7 @@
+ 
+     move-result v4
+ 
+-    if-nez v4, :cond_c
++    if-nez v4, :cond_b
+ 
+     const-string v4, "android.telephony.cts"
+ 
+@@ -2468,20 +2468,17 @@
+ 
+     move-result v4
+ 
+-    if-nez v4, :cond_c
+-
+-    if-nez v3, :cond_a
++    if-nez v4, :cond_b
+ 
+     goto :goto_6
+ 
+-    :cond_a
+     iget v3, v1, Lcom/android/internal/telephony/SMSDispatcher$SmsTracker;->mRetryCount:I
+ 
+-    if-nez v3, :cond_b
++    if-nez v3, :cond_a
+ 
+     iget-boolean v1, v1, Lcom/android/internal/telephony/SMSDispatcher$SmsTracker;->mExpectMore:Z
+ 
+-    if-eqz v1, :cond_b
++    if-eqz v1, :cond_a
+ 
+     iget-object v0, v0, Lcom/android/internal/telephony/SMSDispatcher;->mSemCi:Lcom/android/internal/telephony/SemCommandsInterface;
+ 
+@@ -2489,22 +2486,22 @@
+ 
+     return-void
+ 
+-    :cond_b
++    :cond_a
+     iget-object v0, v0, Lcom/android/internal/telephony/SMSDispatcher;->mSemCi:Lcom/android/internal/telephony/SemCommandsInterface;
+ 
+     invoke-interface {v0, v13, v2, v10}, Lcom/android/internal/telephony/SemCommandsInterface;->secSendSMS(Ljava/lang/String;Ljava/lang/String;Landroid/os/Message;)V
+ 
+     return-void
+ 
+-    :cond_c
++    :cond_b
+     :goto_6
+     iget v3, v1, Lcom/android/internal/telephony/SMSDispatcher$SmsTracker;->mRetryCount:I
+ 
+-    if-nez v3, :cond_d
++    if-nez v3, :cond_c
+ 
+     iget-boolean v1, v1, Lcom/android/internal/telephony/SMSDispatcher$SmsTracker;->mExpectMore:Z
+ 
+-    if-eqz v1, :cond_d
++    if-eqz v1, :cond_c
+ 
+     iget-object v0, v0, Lcom/android/internal/telephony/SMSDispatcher;->mCi:Lcom/android/internal/telephony/CommandsInterface;
+ 
+@@ -2512,7 +2509,7 @@
+ 
+     return-void
+ 
+-    :cond_d
++    :cond_c
+     iget-object v0, v0, Lcom/android/internal/telephony/SMSDispatcher;->mCi:Lcom/android/internal/telephony/CommandsInterface;
+ 
+     invoke-interface {v0, v13, v2, v10}, Lcom/android/internal/telephony/CommandsInterface;->sendSMS(Ljava/lang/String;Ljava/lang/String;Landroid/os/Message;)V
+diff --git a/smali/com/android/internal/telephony/uicc/UiccController.smali b/smali/com/android/internal/telephony/uicc/UiccController.smali
+index a632ffb..491b007 100644
+--- a/smali/com/android/internal/telephony/uicc/UiccController.smali
++++ b/smali/com/android/internal/telephony/uicc/UiccController.smali
+@@ -4824,7 +4824,7 @@
+ 
+     const/4 v2, 0x1
+ 
+-    if-eqz v1, :cond_a
++    if-eqz v1, :cond_9
+ 
+     const/4 v3, 0x0
+ 
+@@ -4850,7 +4850,7 @@
+ 
+     if-eq v1, p0, :cond_5
+ 
+-    goto :goto_1
++    goto :goto_2
+ 
+     :cond_5
+     iget-object p0, p1, Lcom/android/internal/telephony/uicc/IccRefreshResponse;->aid:Ljava/lang/String;
+@@ -4921,7 +4921,7 @@
+ 
+     const/4 v0, 0x3
+ 
+-    if-eqz p1, :cond_9
++    goto :goto_1
+ 
+     iget-object p1, p0, Lcom/android/internal/telephony/uicc/UiccController;->mSemCis:[Lcom/android/internal/telephony/SemCommandsInterface;
+ 
+@@ -4939,7 +4939,7 @@
+ 
+     return-void
+ 
+-    :cond_9
++    :goto_1
+     iget-object p1, p0, Lcom/android/internal/telephony/uicc/UiccController;->mCis:[Lcom/android/internal/telephony/CommandsInterface;
+ 
+     invoke-virtual {p2}, Ljava/lang/Integer;->intValue()I
+@@ -4956,7 +4956,7 @@
+ 
+     return-void
+ 
+-    :cond_a
++    :cond_9
+     invoke-virtual {p2}, Ljava/lang/Integer;->intValue()I
+ 
+     move-result p1
+@@ -4965,12 +4965,12 @@
+ 
+     move-result-object p0
+ 
+-    if-eqz p0, :cond_b
++    if-eqz p0, :cond_a
+ 
+     invoke-virtual {p0, v2}, Lcom/android/internal/telephony/uicc/UiccProfile;->setOnRefreshFcn(Z)V
+ 
+-    :cond_b
+-    :goto_1
++    :cond_a
++    :goto_2
+     return-void
+ .end method
+ 
+@@ -7034,7 +7034,7 @@
+ 
+     move-result v7
+ 
+-    if-ltz v7, :cond_a
++    if-ltz v7, :cond_8
+ 
+     invoke-virtual {v5}, Ljava/lang/Integer;->intValue()I
+ 
+@@ -7046,7 +7046,7 @@
+ 
+     if-lt v7, v8, :cond_0
+ 
+-    goto/16 :goto_1
++    goto/16 :goto_3
+ 
+     :cond_0
+     new-instance v0, Ljava/lang/StringBuilder;
+@@ -7095,12 +7095,12 @@
+ 
+     invoke-direct {p0, p1}, Lcom/android/internal/telephony/uicc/UiccController;->logel(Ljava/lang/String;)V
+ 
+-    goto/16 :goto_0
++    goto/16 :goto_2
+ 
+     :catchall_0
+     move-exception p0
+ 
+-    goto/16 :goto_2
++    goto/16 :goto_4
+ 
+     :pswitch_0
+     iget-object p1, p0, Lcom/android/internal/telephony/uicc/UiccController;->mContext:Landroid/content/Context;
+@@ -7139,7 +7139,7 @@
+ 
+     const/4 v0, 0x1
+ 
+-    if-ne p1, v0, :cond_9
++    if-ne p1, v0, :cond_7
+ 
+     const-string p1, "1"
+ 
+@@ -7177,7 +7177,7 @@
+ 
+     invoke-direct {p0}, Lcom/android/internal/telephony/uicc/UiccController;->sendCpFeature()V
+ 
+-    goto/16 :goto_0
++    goto/16 :goto_2
+ 
+     :cond_1
+     const-string p1, "1"
+@@ -7194,7 +7194,7 @@
+ 
+     move-result p1
+ 
+-    if-eqz p1, :cond_9
++    if-eqz p1, :cond_7
+ 
+     const-string p1, "ril.sent_refresh_not_ok"
+ 
+@@ -7204,7 +7204,7 @@
+ 
+     invoke-direct {p0}, Lcom/android/internal/telephony/uicc/UiccController;->sendForceCpResetForRefresh()V
+ 
+-    goto/16 :goto_0
++    goto/16 :goto_2
+ 
+     :pswitch_1
+     const-string p1, "Received EVENT_RIL_CONNECTED"
+@@ -7213,7 +7213,7 @@
+ 
+     sget-object p1, Lcom/android/internal/telephony/uicc/UiccController;->sUiccHqmController:Lcom/android/internal/telephony/uicc/UiccHqmController;
+ 
+-    if-eqz p1, :cond_9
++    if-eqz p1, :cond_7
+ 
+     invoke-virtual {v5}, Ljava/lang/Integer;->intValue()I
+ 
+@@ -7225,7 +7225,7 @@
+ 
+     invoke-virtual {p1, p0}, Lcom/android/internal/telephony/uicc/UiccHqmController;->sendHqmRildReset(I)V
+ 
+-    goto/16 :goto_0
++    goto/16 :goto_2
+ 
+     :pswitch_2
+     iget-object p1, v0, Landroid/os/AsyncResult;->result:Ljava/lang/Object;
+@@ -7244,7 +7244,7 @@
+ 
+     if-eq p1, v0, :cond_2
+ 
+-    if-ne p1, v6, :cond_9
++    if-ne p1, v6, :cond_7
+ 
+     :cond_2
+     invoke-virtual {v5}, Ljava/lang/Integer;->intValue()I
+@@ -7253,12 +7253,12 @@
+ 
+     invoke-direct {p0, p1, v0}, Lcom/android/internal/telephony/uicc/UiccController;->onSimTraySwap(II)V
+ 
+-    goto/16 :goto_0
++    goto/16 :goto_2
+ 
+     :pswitch_3
+     invoke-direct {p0, v0}, Lcom/android/internal/telephony/uicc/UiccController;->onSimCountMismatched(Landroid/os/AsyncResult;)V
+ 
+-    goto/16 :goto_0
++    goto/16 :goto_2
+ 
+     :pswitch_4
+     const-string p1, "Received EVENT_GET_SIM_TYPE_INFO"
+@@ -7267,7 +7267,7 @@
+ 
+     invoke-direct {p0, v0}, Lcom/android/internal/telephony/uicc/UiccController;->onGetSimTypeInfo(Landroid/os/AsyncResult;)V
+ 
+-    goto/16 :goto_0
++    goto/16 :goto_2
+ 
+     :pswitch_5
+     const-string v0, "Received EVENT_MULTI_SIM_CONFIG_CHANGED"
+@@ -7288,7 +7288,7 @@
+ 
+     invoke-direct {p0, p1}, Lcom/android/internal/telephony/uicc/UiccController;->onMultiSimConfigChanged(I)V
+ 
+-    goto/16 :goto_0
++    goto/16 :goto_2
+ 
+     :pswitch_6
+     const-string p1, "Received EVENT_EID_READY"
+@@ -7297,7 +7297,7 @@
+ 
+     invoke-direct {p0, v0, v5}, Lcom/android/internal/telephony/uicc/UiccController;->onEidReady(Landroid/os/AsyncResult;Ljava/lang/Integer;)V
+ 
+-    goto/16 :goto_0
++    goto/16 :goto_2
+ 
+     :pswitch_7
+     const-string p1, "Received EVENT_SIM_REFRESH"
+@@ -7308,7 +7308,7 @@
+ 
+     sget-object p1, Lcom/android/internal/telephony/uicc/UiccController;->sUiccHqmController:Lcom/android/internal/telephony/uicc/UiccHqmController;
+ 
+-    if-eqz p1, :cond_9
++    if-eqz p1, :cond_7
+ 
+     invoke-virtual {v5}, Ljava/lang/Integer;->intValue()I
+ 
+@@ -7320,7 +7320,7 @@
+ 
+     invoke-virtual {p1, v0, p0}, Lcom/android/internal/telephony/uicc/UiccHqmController;->sendHqmSimRefreshed(Landroid/os/AsyncResult;I)V
+ 
+-    goto/16 :goto_0
++    goto/16 :goto_2
+ 
+     :pswitch_8
+     const-string p1, "EVENT_RADIO_UNAVAILABLE, dispose card"
+@@ -7333,7 +7333,7 @@
+ 
+     if-eqz p1, :cond_3
+ 
+-    goto/16 :goto_0
++    goto/16 :goto_2
+ 
+     :cond_3
+     const/4 p1, 0x0
+@@ -7392,7 +7392,7 @@
+ 
+     invoke-direct {p0}, Lcom/android/internal/telephony/uicc/UiccController;->onCheckTrayEvent()V
+ 
+-    goto/16 :goto_0
++    goto/16 :goto_2
+ 
+     :pswitch_9
+     const-string p1, "Received EVENT_RADIO_AVAILABLE/EVENT_RADIO_ON, calling getIccCardStatus"
+@@ -7438,7 +7438,7 @@
+ 
+     move-result p1
+ 
+-    if-eqz p1, :cond_7
++    goto :goto_0
+ 
+     iget-object p1, p0, Lcom/android/internal/telephony/uicc/UiccController;->mSemCis:[Lcom/android/internal/telephony/SemCommandsInterface;
+ 
+@@ -7454,9 +7454,9 @@
+ 
+     invoke-interface {p1, p0}, Lcom/android/internal/telephony/SemCommandsInterface;->getIccCardStatus(Landroid/os/Message;)V
+ 
+-    goto :goto_0
++    goto :goto_2
+ 
+-    :cond_7
++    :goto_0
+     iget-object p1, p0, Lcom/android/internal/telephony/uicc/UiccController;->mCis:[Lcom/android/internal/telephony/CommandsInterface;
+ 
+     invoke-virtual {v5}, Ljava/lang/Integer;->intValue()I
+@@ -7471,7 +7471,7 @@
+ 
+     invoke-interface {p1, p0}, Lcom/android/internal/telephony/CommandsInterface;->getIccCardStatus(Landroid/os/Message;)V
+ 
+-    goto :goto_0
++    goto :goto_2
+ 
+     :pswitch_a
+     const-string p1, "Received EVENT_GET_ICC_STATUS_DONE"
+@@ -7480,7 +7480,7 @@
+ 
+     invoke-direct {p0, v0, v5}, Lcom/android/internal/telephony/uicc/UiccController;->onGetIccCardStatusDone(Landroid/os/AsyncResult;Ljava/lang/Integer;)V
+ 
+-    goto :goto_0
++    goto :goto_2
+ 
+     :pswitch_b
+     const-string p1, "Received EVENT_SLOT_STATUS_CHANGED or EVENT_GET_SLOT_STATUS_DONE"
+@@ -7489,7 +7489,7 @@
+ 
+     invoke-direct {p0, v0}, Lcom/android/internal/telephony/uicc/UiccController;->onGetSlotStatusDone(Landroid/os/AsyncResult;)V
+ 
+-    goto :goto_0
++    goto :goto_2
+ 
+     :pswitch_c
+     const-string p1, "Received EVENT_ICC_STATUS_CHANGED, calling getIccCardStatus"
+@@ -7514,7 +7514,7 @@
+ 
+     move-result p1
+ 
+-    if-eqz p1, :cond_8
++    goto :goto_1
+ 
+     iget-object p1, p0, Lcom/android/internal/telephony/uicc/UiccController;->mSemCis:[Lcom/android/internal/telephony/SemCommandsInterface;
+ 
+@@ -7530,9 +7530,9 @@
+ 
+     invoke-interface {p1, p0}, Lcom/android/internal/telephony/SemCommandsInterface;->getIccCardStatus(Landroid/os/Message;)V
+ 
+-    goto :goto_0
++    goto :goto_2
+ 
+-    :cond_8
++    :goto_1
+     iget-object p1, p0, Lcom/android/internal/telephony/uicc/UiccController;->mCis:[Lcom/android/internal/telephony/CommandsInterface;
+ 
+     invoke-virtual {v5}, Ljava/lang/Integer;->intValue()I
+@@ -7547,14 +7547,14 @@
+ 
+     invoke-interface {p1, p0}, Lcom/android/internal/telephony/CommandsInterface;->getIccCardStatus(Landroid/os/Message;)V
+ 
+-    :cond_9
+-    :goto_0
++    :cond_7
++    :goto_2
+     monitor-exit v4
+ 
+     return-void
+ 
+-    :cond_a
+-    :goto_1
++    :cond_8
++    :goto_3
+     new-instance p1, Ljava/lang/StringBuilder;
+ 
+     invoke-direct {p1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+@@ -7577,7 +7577,7 @@
+ 
+     return-void
+ 
+-    :goto_2
++    :goto_4
+     monitor-exit v4
+     :try_end_0
+     .catchall {:try_start_0 .. :try_end_0} :catchall_0

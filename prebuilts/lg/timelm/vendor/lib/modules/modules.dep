@@ -1,0 +1,39 @@
+/lib/modules/audio_adsp_loader.ko: /lib/modules/audio_apr.ko /lib/modules/audio_q6_notifier.ko /lib/modules/audio_q6_pdr.ko /lib/modules/audio_snd_event.ko
+/lib/modules/audio_stub.ko:
+/lib/modules/audio_tx_macro.ko: /lib/modules/audio_swr_ctrl.ko /lib/modules/audio_swr.ko /lib/modules/audio_wcd_core.ko /lib/modules/audio_bolero_cdc.ko /lib/modules/audio_q6.ko /lib/modules/audio_apr.ko /lib/modules/audio_q6_notifier.ko /lib/modules/audio_q6_pdr.ko /lib/modules/audio_snd_event.ko
+/lib/modules/tcp_westwood.ko:
+/lib/modules/tcp_bic.ko:
+/lib/modules/audio_wcd9xxx.ko: /lib/modules/audio_q6.ko /lib/modules/audio_apr.ko /lib/modules/audio_q6_notifier.ko /lib/modules/audio_q6_pdr.ko /lib/modules/audio_snd_event.ko
+/lib/modules/audio_q6_notifier.ko: /lib/modules/audio_q6_pdr.ko
+/lib/modules/audio_wcd_core.ko:
+/lib/modules/audio_wsa883x.ko: /lib/modules/audio_swr.ko /lib/modules/audio_wcd_core.ko
+/lib/modules/audio_snd_event.ko:
+/lib/modules/cxd22xx.ko:
+/lib/modules/audio_machine_kona.ko: /lib/modules/audio_wcd938x.ko /lib/modules/audio_mbhc.ko /lib/modules/audio_es9218.ko /lib/modules/audio_wcd9xxx.ko /lib/modules/audio_wsa881x.ko /lib/modules/audio_wsa883x.ko /lib/modules/audio_swr.ko /lib/modules/audio_wcd_core.ko /lib/modules/audio_bolero_cdc.ko /lib/modules/audio_q6.ko /lib/modules/audio_apr.ko /lib/modules/audio_q6_notifier.ko /lib/modules/audio_q6_pdr.ko /lib/modules/audio_snd_event.ko
+/lib/modules/audio_rx_macro.ko: /lib/modules/audio_swr_ctrl.ko /lib/modules/audio_swr.ko /lib/modules/audio_wcd_core.ko /lib/modules/audio_bolero_cdc.ko /lib/modules/audio_q6.ko /lib/modules/audio_apr.ko /lib/modules/audio_q6_notifier.ko /lib/modules/audio_q6_pdr.ko /lib/modules/audio_snd_event.ko
+/lib/modules/audio_wcd938x.ko: /lib/modules/audio_mbhc.ko /lib/modules/audio_es9218.ko /lib/modules/audio_wcd9xxx.ko /lib/modules/audio_swr.ko /lib/modules/audio_wcd_core.ko /lib/modules/audio_q6.ko /lib/modules/audio_apr.ko /lib/modules/audio_q6_notifier.ko /lib/modules/audio_q6_pdr.ko /lib/modules/audio_snd_event.ko
+/lib/modules/audio_swr_ctrl.ko: /lib/modules/audio_swr.ko /lib/modules/audio_q6.ko /lib/modules/audio_apr.ko /lib/modules/audio_q6_notifier.ko /lib/modules/audio_q6_pdr.ko /lib/modules/audio_snd_event.ko
+/lib/modules/audio_tfa9878.ko: /lib/modules/audio_q6.ko /lib/modules/audio_apr.ko /lib/modules/audio_q6_notifier.ko /lib/modules/audio_q6_pdr.ko /lib/modules/audio_snd_event.ko
+/lib/modules/audio_va_macro.ko: /lib/modules/audio_swr_ctrl.ko /lib/modules/audio_swr.ko /lib/modules/audio_wcd_core.ko /lib/modules/audio_bolero_cdc.ko /lib/modules/audio_q6.ko /lib/modules/audio_apr.ko /lib/modules/audio_q6_notifier.ko /lib/modules/audio_q6_pdr.ko /lib/modules/audio_snd_event.ko
+/lib/modules/audio_usf.ko: /lib/modules/audio_q6.ko /lib/modules/audio_apr.ko /lib/modules/audio_q6_notifier.ko /lib/modules/audio_q6_pdr.ko /lib/modules/audio_snd_event.ko
+/lib/modules/wmc_drv.ko:
+/lib/modules/audio_bolero_cdc.ko: /lib/modules/audio_q6.ko /lib/modules/audio_apr.ko /lib/modules/audio_q6_notifier.ko /lib/modules/audio_q6_pdr.ko /lib/modules/audio_snd_event.ko
+/lib/modules/rmnet_perf.ko:
+/lib/modules/audio_wsa_macro.ko: /lib/modules/audio_swr_ctrl.ko /lib/modules/audio_swr.ko /lib/modules/audio_wcd_core.ko /lib/modules/audio_bolero_cdc.ko /lib/modules/audio_q6.ko /lib/modules/audio_apr.ko /lib/modules/audio_q6_notifier.ko /lib/modules/audio_q6_pdr.ko /lib/modules/audio_snd_event.ko
+/lib/modules/audio_wcd938x_slave.ko: /lib/modules/audio_swr.ko
+/lib/modules/audio_apr.ko: /lib/modules/audio_q6_notifier.ko /lib/modules/audio_q6_pdr.ko /lib/modules/audio_snd_event.ko
+/lib/modules/tcp_htcp.ko:
+/lib/modules/audio_native.ko: /lib/modules/audio_platform.ko /lib/modules/audio_q6.ko /lib/modules/audio_apr.ko /lib/modules/audio_q6_notifier.ko /lib/modules/audio_q6_pdr.ko /lib/modules/audio_snd_event.ko
+/lib/modules/audio_platform.ko: /lib/modules/audio_q6.ko /lib/modules/audio_apr.ko /lib/modules/audio_q6_notifier.ko /lib/modules/audio_q6_pdr.ko /lib/modules/audio_snd_event.ko
+/lib/modules/audio_q6_pdr.ko:
+/lib/modules/audio_hdmi.ko:
+/lib/modules/audio_q6.ko: /lib/modules/audio_apr.ko /lib/modules/audio_q6_notifier.ko /lib/modules/audio_q6_pdr.ko /lib/modules/audio_snd_event.ko
+/lib/modules/audio_swr.ko:
+/lib/modules/qca_cld3_qca6390.ko:
+/lib/modules/audio_es9218.ko:
+/lib/modules/audio_pinctrl_lpi.ko: /lib/modules/audio_q6.ko /lib/modules/audio_apr.ko /lib/modules/audio_q6_notifier.ko /lib/modules/audio_q6_pdr.ko /lib/modules/audio_snd_event.ko
+/lib/modules/gspca_main.ko:
+/lib/modules/audio_wsa881x.ko: /lib/modules/audio_swr.ko /lib/modules/audio_wcd_core.ko
+/lib/modules/rmnet_shs.ko:
+/lib/modules/audio_mbhc.ko: /lib/modules/audio_es9218.ko
+/lib/modules/audio_pinctrl_wcd.ko:

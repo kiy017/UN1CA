@@ -1,0 +1,3 @@
+name=LG V60 (timelm) prebuilt apps, libs, configs & RRO
+author=timelm-port
+description=Installs LG Camera, QuadDACPanel, LGEAISound, audio/camera configs, init rc scripts, and timelm product RRO from prebuilts/lg/timelm.

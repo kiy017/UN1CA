@@ -1,0 +1,3 @@
+name=LG V60 (timelm) system & system_ext APK smali/resource patches
+author=timelm-port
+description=Patches BiometricSetting, SecSettings, SoundAlive_C, SecNfc, EpdgService, GameOptimizingService, and SystemUI for LG V60.

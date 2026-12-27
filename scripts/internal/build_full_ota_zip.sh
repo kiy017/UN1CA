@@ -252,6 +252,97 @@ if [ ! -d "$SRC_DIR/target/$TARGET_CODENAME" ]; then
 fi
 
 TARGET_USE_DYNAMIC_PARTITIONS="$(grep "^use_dynamic_partitions" <<< "$BUILD_INFO" | cut -d "=" -f 2 -s)"
+TARGET_USE_AB_PARTITIONS="$(grep "^use_ab_partitions" <<< "$BUILD_INFO" | cut -d "=" -f 2 -s)"
+[ -z "$TARGET_USE_AB_PARTITIONS" ] && TARGET_USE_AB_PARTITIONS="false"
+
+if $TARGET_USE_AB_PARTITIONS; then
+    if [ ! -f "$SRC_DIR/target/$TARGET_CODENAME/installer/update-binary" ]; then
+        LOGE "A/B target requires target/$TARGET_CODENAME/installer/update-binary"
+        exit 1
+    fi
+
+    cp -a "$SRC_DIR/target/$TARGET_CODENAME/installer/update-binary" "$TMP_DIR/META-INF/com/google/android/update-binary"
+    mkdir -p "$TMP_DIR/images"
+
+    AB_PARTS=""
+    AB_TOTAL_SIZE=0
+    SUPER_GROUP_NAME="$(grep "^super_partition_group" <<< "$BUILD_INFO" | cut -d "=" -f 2 -s)"
+    SUPER_GROUP_SIZE="$(grep "^super_${SUPER_GROUP_NAME}_group_size" <<< "$BUILD_INFO" | cut -d "=" -f 2 -s)"
+
+    for p in $PARTITIONS_LIST; do
+        [ ! -f "$TMP_DIR/$p.img" ] && continue
+
+        if IS_SPARSE_IMAGE "$TMP_DIR/$p.img"; then
+            LOG "- Unsparsing $p.img"
+            EVAL "simg2img \"$TMP_DIR/$p.img\" \"$TMP_DIR/$p.raw.img\"" || exit 1
+            mv -f "$TMP_DIR/$p.raw.img" "$TMP_DIR/$p.img"
+        fi
+
+        PART_SIZE="$(stat -c "%s" "$TMP_DIR/$p.img")"
+        AB_TOTAL_SIZE=$((AB_TOTAL_SIZE + PART_SIZE))
+        AB_PARTS+="${AB_PARTS:+ }${p}:${PART_SIZE}"
+
+        LOG "- Compressing $p.img ($PART_SIZE bytes)"
+        EVAL "gzip -1 -c \"$TMP_DIR/$p.img\" > \"$TMP_DIR/images/$p.img.gz\"" || exit 1
+        rm -f "$TMP_DIR/$p.img" "$TMP_DIR/$p.map"
+    done
+
+    if [ -n "$SUPER_GROUP_SIZE" ] && [ "$AB_TOTAL_SIZE" -gt "$SUPER_GROUP_SIZE" ]; then
+        LOGE "OS size ($AB_TOTAL_SIZE) is bigger than the target group size ($SUPER_GROUP_SIZE)"
+        exit 1
+    fi
+
+    for b in boot $KERNEL_BINS; do
+        [ ! -f "$TMP_DIR/$b.img" ] && continue
+        LOG "- Compressing $b.img"
+        EVAL "gzip -1 -c \"$TMP_DIR/$b.img\" > \"$TMP_DIR/images/$b.img.gz\"" || exit 1
+        rm -f "$TMP_DIR/$b.img"
+    done
+
+    LOG "- Updating A/B update-binary partition table ($AB_PARTS)"
+    python3 -c '
+import re, sys
+path, parts = sys.argv[1], sys.argv[2]
+data = open(path, "rb").read()
+updated, count = re.subn(rb"(?m)^PARTS=\"[^\"]*\"", f"PARTS=\"{parts}\"".encode(), data, count=1)
+if count != 1:
+    raise SystemExit("Failed to update PARTS in update-binary")
+open(path, "wb").write(updated)
+' "$TMP_DIR/META-INF/com/google/android/update-binary" "$AB_PARTS" || exit 1
+
+    LOG "- Generating build_info.txt"
+    PRINT_BUILD_INFO "$BUILD_INFO" > "$TMP_DIR/build_info.txt" || exit 1
+
+    LOG "- Generating OTA metadata"
+    GENERATE_OTA_METADATA
+
+    if [ -d "$SRC_DIR/target/$TARGET_CODENAME/installer/root" ]; then
+        LOG "- Copying target custom install files"
+        EVAL "cp -a \"$SRC_DIR/target/$TARGET_CODENAME/installer/root/\"* \"$TMP_DIR\"" || exit 1
+    fi
+
+    if [ -f "$SRC_DIR/target/$TARGET_CODENAME/installer/customize.sh" ]; then
+        LOG_STEP_IN "- Running target custom install script"
+        (
+        . "$SRC_DIR/target/$TARGET_CODENAME/installer/customize.sh"
+        ) || exit 1
+        LOG_STEP_OUT
+    fi
+
+    LOG "- Creating A/B flashable zip"
+    EVAL "rm -f \"$TMP_DIR/rom.zip\"" || exit 1
+    EVAL "cd \"$TMP_DIR\" && 7z a -tzip -mx=0 -mmt=$(nproc) \"$TMP_DIR/rom.zip\" -r * -x!rom.zip" || exit 1
+
+    if ! $DEBUG || $ROM_IS_OFFICIAL || ${ROM_OTA_ENABLED:-false}; then
+        LOG "- Signing zip"
+        EVAL "signapk -w \"$PUBLIC_KEY_PATH\" \"$PRIVATE_KEY_PATH\" \"$TMP_DIR/rom.zip\" \"$OUTPUT_FILE\"" || exit 1
+        rm -f "$TMP_DIR/rom.zip"
+    else
+        mv -f "$TMP_DIR/rom.zip" "$OUTPUT_FILE"
+    fi
+
+    exit 0
+fi
 
 if $TARGET_USE_DYNAMIC_PARTITIONS; then
     LOG "- Generating dynamic_partitions_op_list"

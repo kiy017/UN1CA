@@ -1,0 +1,10 @@
+<!--
+    Input:
+        hardware/lge/aidl/livedisplay/vendor.lineage.livedisplay-service.lge-se.xml
+-->
+<manifest version="9.0" type="device">
+    <hal format="aidl">
+        <name>vendor.lineage.livedisplay</name>
+        <fqname>ISunlightEnhancement/default</fqname>
+    </hal>
+</manifest>

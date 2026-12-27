@@ -1,0 +1,3 @@
+name=LG V60 (timelm) system/product properties & init fixes
+author=timelm-port
+description=Applies timelm display, heap, codec2, SLMK/DHA, FRP, camera, and .aasa init directory fixes.

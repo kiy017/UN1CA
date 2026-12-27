@@ -22,6 +22,10 @@ PUB_KEY_ADDR_EXTRACT() {
 
 VBIMG="$FW_DIR/$(cut -d "/" -f 1 -s <<< "$TARGET_FIRMWARE")_$(cut -d "/" -f 2 -s <<< "$TARGET_FIRMWARE")/avb/vbmeta.img"
 if [ ! -f "$VBIMG" ]; then
+    if ${TARGET_IS_NON_SAMSUNG:-false}; then
+        LOG "\033[0;33m! Non-Samsung target without vbmeta.img, skipping prophide\033[0m"
+        return 0
+    fi
     ABORT "File not found: ${VBIMG//$SRC_DIR\//}"
 fi
 

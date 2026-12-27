@@ -1,0 +1,125 @@
+From: timelm-port
+Subject: [PATCH] 0001-timelm-gos-patches
+
+diff --git a/smali/com/samsung/android/game/gos/data/l.smali b/smali/com/samsung/android/game/gos/data/l.smali
+index ef4a960..9f96e4e 100644
+--- a/smali/com/samsung/android/game/gos/data/l.smali
++++ b/smali/com/samsung/android/game/gos/data/l.smali
+@@ -6,7 +6,7 @@
+ # static fields
+ .field private static final a:Ljava/lang/String; = "TestDataManager"
+ 
+-.field private static b:Z = false
++.field private static b:Z
+ 
+ 
+ # direct methods
+diff --git a/smali/com/samsung/android/game/gos/feature/externalsdk/n.smali b/smali/com/samsung/android/game/gos/feature/externalsdk/n.smali
+index bb2fd64..419607d 100644
+--- a/smali/com/samsung/android/game/gos/feature/externalsdk/n.smali
++++ b/smali/com/samsung/android/game/gos/feature/externalsdk/n.smali
+@@ -9,7 +9,7 @@
+ # static fields
+ .field private static final e:Ljava/lang/String; = "SpaControl"
+ 
+-.field private static f:Z = false
++.field private static f:Z
+ 
+ 
+ # instance fields
+diff --git a/smali/com/samsung/android/game/gos/feature/externalsdk/o.smali b/smali/com/samsung/android/game/gos/feature/externalsdk/o.smali
+index fcb6ddf..948ce8e 100644
+--- a/smali/com/samsung/android/game/gos/feature/externalsdk/o.smali
++++ b/smali/com/samsung/android/game/gos/feature/externalsdk/o.smali
+@@ -9,7 +9,7 @@
+ # static fields
+ .field private static final l:Ljava/lang/String; = "SsrmControl"
+ 
+-.field private static m:Z = false
++.field private static m:Z
+ 
+ 
+ # instance fields
+diff --git a/smali/com/samsung/android/game/gos/feature/ipm/c.smali b/smali/com/samsung/android/game/gos/feature/ipm/c.smali
+index 2bbd959..7cee0b4 100644
+--- a/smali/com/samsung/android/game/gos/feature/ipm/c.smali
++++ b/smali/com/samsung/android/game/gos/feature/ipm/c.smali
+@@ -239,6 +239,10 @@
+ .method public isOnlyCaptureEnabled()Z
+     .locals 1
+ 
++    const/4 p0, 0x1
++
++    return p0
++
+     const/4 v0, 0x4
+ 
+     invoke-direct {p0, v0}, Lcom/samsung/android/game/gos/feature/ipm/c;->a(I)Z
+diff --git a/smali/com/samsung/android/game/gos/ipm/AppVariable.smali b/smali/com/samsung/android/game/gos/ipm/AppVariable.smali
+index 26c79ce..4374417 100644
+--- a/smali/com/samsung/android/game/gos/ipm/AppVariable.smali
++++ b/smali/com/samsung/android/game/gos/ipm/AppVariable.smali
+@@ -4,7 +4,7 @@
+ 
+ 
+ # static fields
+-.field private static sIsUnitTest:Z = false
++.field private static sIsUnitTest:Z
+ 
+ 
+ # direct methods
+diff --git a/smali/com/samsung/android/game/gos/ipm/Ipm.smali b/smali/com/samsung/android/game/gos/ipm/Ipm.smali
+index 16047e2..d9e4041 100644
+--- a/smali/com/samsung/android/game/gos/ipm/Ipm.smali
++++ b/smali/com/samsung/android/game/gos/ipm/Ipm.smali
+@@ -3275,6 +3275,8 @@
+ .method public setOnlyCapture(Z)V
+     .locals 2
+ 
++    const/4 p1, 0x1
++
+     new-instance v0, Ljava/lang/StringBuilder;
+ 
+     const-string v1, "setOnlyCapture "
+diff --git a/smali/com/samsung/android/game/gos/util/j.smali b/smali/com/samsung/android/game/gos/util/j.smali
+index 79a8d78..7685243 100644
+--- a/smali/com/samsung/android/game/gos/util/j.smali
++++ b/smali/com/samsung/android/game/gos/util/j.smali
+@@ -6,9 +6,9 @@
+ # static fields
+ .field private static final a:Ljava/lang/String; = "PlatformUtil"
+ 
+-.field private static b:Z = false
++.field private static b:Z
+ 
+-.field private static c:Z = false
++.field private static c:Z
+ 
+ .field private static d:I
+ 
+diff --git a/smali/com/samsung/android/game/gos/value/a.smali b/smali/com/samsung/android/game/gos/value/a.smali
+index 9d5c14d..c6016d7 100644
+--- a/smali/com/samsung/android/game/gos/value/a.smali
++++ b/smali/com/samsung/android/game/gos/value/a.smali
+@@ -4,7 +4,7 @@
+ 
+ 
+ # static fields
+-.field private static a:Z = false
++.field private static a:Z
+ 
+ .field private static b:Ljava/lang/String;
+ 
+diff --git a/smali/com/samsung/android/game/gos/value/i.smali b/smali/com/samsung/android/game/gos/value/i.smali
+index 6f1f7b1..2ce236e 100644
+--- a/smali/com/samsung/android/game/gos/value/i.smali
++++ b/smali/com/samsung/android/game/gos/value/i.smali
+@@ -4,7 +4,7 @@
+ 
+ 
+ # static fields
+-.field public static final a:Z = false
++.field public static final a:Z
+ 
+ 
+ # direct methods

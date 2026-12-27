@@ -1,3 +1,8 @@
+if ${TARGET_IS_NON_SAMSUNG:-false}; then
+    LOG "\033[0;33m! Non-Samsung target, skipping spen\033[0m"
+    return 0
+fi
+
 MODEL=$(echo -n "$TARGET_FIRMWARE" | cut -d "/" -f 1)
 REGION=$(echo -n "$TARGET_FIRMWARE" | cut -d "/" -f 2)
 

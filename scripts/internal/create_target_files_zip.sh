@@ -65,8 +65,12 @@ GENERATE_BUILD_INFO()
 
     SOURCE_FINGERPRINT="$(GET_PROP "$FW_DIR/$SOURCE_FIRMWARE_PATH/system/system/build.prop" "ro.system.build.fingerprint")"
     SOURCE_FINGERPRINT="${SOURCE_FINGERPRINT//$(GET_PROP "$FW_DIR/$SOURCE_FIRMWARE_PATH/system/system/build.prop" "ro.build.product")/$(GET_PROP "$FW_DIR/$SOURCE_FIRMWARE_PATH/vendor/build.prop" "ro.product.vendor.device")}"
-    TARGET_FINGERPRINT="$(GET_PROP "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/build.prop" "ro.system.build.fingerprint")"
-    TARGET_FINGERPRINT="${TARGET_FINGERPRINT//$(GET_PROP "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/build.prop" "ro.build.product")/$(GET_PROP "$FW_DIR/$TARGET_FIRMWARE_PATH/vendor/build.prop" "ro.product.vendor.device")}"
+    if [ "${TARGET_PREBUILT_FIRMWARE//none/}" ]; then
+        TARGET_FINGERPRINT="$(GET_PROP "$WORK_DIR/vendor/build.prop" "ro.vendor.build.fingerprint")"
+    else
+        TARGET_FINGERPRINT="$(GET_PROP "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/build.prop" "ro.system.build.fingerprint")"
+        TARGET_FINGERPRINT="${TARGET_FINGERPRINT//$(GET_PROP "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/build.prop" "ro.build.product")/$(GET_PROP "$FW_DIR/$TARGET_FIRMWARE_PATH/vendor/build.prop" "ro.product.vendor.device")}"
+    fi
 
     {
         echo -n "device="
@@ -86,6 +90,7 @@ GENERATE_BUILD_INFO()
         echo "source_fingerprint=$SOURCE_FINGERPRINT"
         echo "target_fingerprint=$TARGET_FINGERPRINT"
         echo "use_dynamic_partitions=$TARGET_USE_DYNAMIC_PARTITIONS"
+        echo "use_ab_partitions=${TARGET_USE_AB_PARTITIONS:-false}"
         if $TARGET_USE_DYNAMIC_PARTITIONS; then
             echo "super_partition_size=$TARGET_SUPER_PARTITION_SIZE"
             echo "super_partition_group=$TARGET_SUPER_GROUP_NAME"
@@ -139,7 +144,7 @@ while IFS= read -r f; do
 done < <(find "$WORK_DIR" -maxdepth 1 -type d)
 LOG_STEP_OUT
 
-if $TARGET_USE_DYNAMIC_PARTITIONS; then
+if $TARGET_USE_DYNAMIC_PARTITIONS && ! ${TARGET_USE_AB_PARTITIONS:-false}; then
     LOG "- Building unsparse_super_empty.img"
     BUILD_SUPER_EMPTY
 fi

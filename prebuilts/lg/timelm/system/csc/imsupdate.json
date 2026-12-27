@@ -1,0 +1,12 @@
+{
+  "note": "timelm: enable IMS IPsec (sec-agree) for Ufone",
+  "imsprofile_update": {
+    "profile": [
+      {
+        "name": "Ufone Pakistan VoLTE",
+        "mnoname": "Ufone_PK",
+        "support_ipsec": true
+      }
+    ]
+  }
+}

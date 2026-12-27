@@ -18,9 +18,11 @@ COPY_SOURCE_FIRMWARE()
             sed "/system_ext/d" "$FW_DIR/$SOURCE_FIRMWARE_PATH/file_context-$f" > "$WORK_DIR/configs/file_context-$f"
             sed "/system_ext/d" "$FW_DIR/$SOURCE_FIRMWARE_PATH/fs_config-$f" > "$WORK_DIR/configs/fs_config-$f"
             if [[ "$f" == "product" ]]; then
-                LOG_STEP_IN
-                SET_PROP "product" "ro.product.product.name" "$(GET_PROP "$FW_DIR/$TARGET_FIRMWARE_PATH/product/etc/build.prop" "ro.product.product.name")"
-                LOG_STEP_OUT
+                if [ ! "${TARGET_PREBUILT_FIRMWARE//none/}" ] && [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/product/etc/build.prop" ]; then
+                    LOG_STEP_IN
+                    SET_PROP "product" "ro.product.product.name" "$(GET_PROP "$FW_DIR/$TARGET_FIRMWARE_PATH/product/etc/build.prop" "ro.product.product.name")"
+                    LOG_STEP_OUT
+                fi
             elif [[ "$f" == "system" ]]; then
                 LOG_STEP_IN
                 SET_PROP "system" "ro.product.device" "$(GET_PROP "$FW_DIR/$SOURCE_FIRMWARE_PATH/odm/etc/build.prop" "ro.product.odm.device")"
@@ -111,13 +113,20 @@ COPY_SOURCE_FIRMWARE()
 COPY_TARGET_FIRMWARE()
 {
     local TARGET_FOLDERS="odm odm_dlkm system_dlkm vendor vendor_dlkm"
+    local TARGET_SRC_DIR="$FW_DIR/$TARGET_FIRMWARE_PATH"
+    local TARGET_CFG_DIR="$FW_DIR/$TARGET_FIRMWARE_PATH"
+    if [ "${TARGET_PREBUILT_FIRMWARE//none/}" ]; then
+        TARGET_SRC_DIR="$SRC_DIR/$TARGET_PREBUILT_FIRMWARE"
+        TARGET_CFG_DIR="$SRC_DIR/$TARGET_PREBUILT_FIRMWARE/configs"
+    fi
+
     for f in $TARGET_FOLDERS; do
-        if [ -d "$FW_DIR/$TARGET_FIRMWARE_PATH/$f" ]; then
+        if [ -d "$TARGET_SRC_DIR/$f" ]; then
             LOG "- Copying /$f from target firmware"
-            EVAL "rsync -a --mkpath --delete \"$FW_DIR/$TARGET_FIRMWARE_PATH/$f\" \"$WORK_DIR\"" || exit 1
-            EVAL "cp -a \"$FW_DIR/$TARGET_FIRMWARE_PATH/file_context-$f\" \"$WORK_DIR/configs/file_context-$f\"" || exit 1
-            EVAL "cp -a \"$FW_DIR/$TARGET_FIRMWARE_PATH/fs_config-$f\" \"$WORK_DIR/configs/fs_config-$f\"" || exit 1
-            if [[ "$f" == "vendor" ]]; then
+            EVAL "rsync -a --mkpath --delete \"$TARGET_SRC_DIR/$f\" \"$WORK_DIR\"" || exit 1
+            EVAL "cp -a \"$TARGET_CFG_DIR/file_context-$f\" \"$WORK_DIR/configs/file_context-$f\"" || exit 1
+            EVAL "cp -a \"$TARGET_CFG_DIR/fs_config-$f\" \"$WORK_DIR/configs/fs_config-$f\"" || exit 1
+            if [[ "$f" == "vendor" ]] && [ -f "$FW_DIR/$SOURCE_FIRMWARE_PATH/vendor/build.prop" ]; then
                 LOG_STEP_IN
                 SET_PROP "vendor" "ro.config.ringtone" "$(GET_PROP "$FW_DIR/$SOURCE_FIRMWARE_PATH/vendor/build.prop" "ro.config.ringtone")"
                 SET_PROP "vendor" "ro.config.notification_sound" "$(GET_PROP "$FW_DIR/$SOURCE_FIRMWARE_PATH/vendor/build.prop" "ro.config.notification_sound")"
@@ -137,9 +146,18 @@ COPY_TARGET_FIRMWARE()
 
 COPY_TARGET_KERNEL()
 {
-    if [ -d "$FW_DIR/$TARGET_FIRMWARE_PATH/kernel" ]; then
+    local KERNEL_SRC_DIR="$FW_DIR/$TARGET_FIRMWARE_PATH/kernel"
+    if [ "${TARGET_PREBUILT_FIRMWARE//none/}" ]; then
+        KERNEL_SRC_DIR="$SRC_DIR/$TARGET_PREBUILT_FIRMWARE/kernel"
+    fi
+
+    if [ -d "$KERNEL_SRC_DIR" ]; then
         LOG_STEP_IN "- Copying target firmware kernel images"
-        EVAL "rsync -a --mkpath --delete \"$FW_DIR/$TARGET_FIRMWARE_PATH/kernel\" \"$WORK_DIR\"" || exit 1
+        EVAL "rsync -a --mkpath --delete \"$KERNEL_SRC_DIR\" \"$WORK_DIR\"" || exit 1
+        while IFS= read -r gz; do
+            LOG "- Decompressing $(basename "$gz")"
+            EVAL "gzip -df \"$gz\"" || exit 1
+        done < <(find "$WORK_DIR/kernel" -maxdepth 1 -type f -name "*.img.gz")
         $TARGET_KEEP_ORIGINAL_SIGN || find "$WORK_DIR/kernel" -mindepth 1 -exec "$SRC_DIR/scripts/unsign_bin.sh" {} \;
         LOG_STEP_OUT
     else

@@ -127,8 +127,17 @@ if $BUILD_ROM; then
     [ -d "$APKTOOL_DIR" ] && rm -rf "$APKTOOL_DIR"
     [ -f "$WORK_DIR/.completed" ] && rm -f "$WORK_DIR/.completed"
 
-    if [ ! -f "$FW_DIR/$SOURCE_FIRMWARE_PATH/.extracted" ] || [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/.extracted" ]; then
-        if [ ! -f "$ODIN_DIR/$SOURCE_FIRMWARE_PATH/.downloaded" ] || [ ! -f "$ODIN_DIR/$TARGET_FIRMWARE_PATH/.downloaded" ]; then
+    NEED_FW_DOWNLOAD=false
+    NEED_FW_EXTRACT=false
+    [ ! -f "$FW_DIR/$SOURCE_FIRMWARE_PATH/.extracted" ] && NEED_FW_EXTRACT=true
+    [ ! -f "$ODIN_DIR/$SOURCE_FIRMWARE_PATH/.downloaded" ] && NEED_FW_DOWNLOAD=true
+    if [ ! "${TARGET_PREBUILT_FIRMWARE//none/}" ]; then
+        [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/.extracted" ] && NEED_FW_EXTRACT=true
+        [ ! -f "$ODIN_DIR/$TARGET_FIRMWARE_PATH/.downloaded" ] && NEED_FW_DOWNLOAD=true
+    fi
+
+    if $NEED_FW_EXTRACT; then
+        if $NEED_FW_DOWNLOAD; then
             LOG_STEP_IN true "Downloading required firmwares"
             "$SRC_DIR/scripts/download_fw.sh" || exit 1
             LOG_STEP_OUT
@@ -161,6 +170,12 @@ if $BUILD_ROM; then
     if [ -d "$SRC_DIR/unica/mods" ]; then
         LOG_STEP_IN true "Applying ROM mods"
         "$SRC_DIR/scripts/internal/apply_modules.sh" "$SRC_DIR/unica/mods" || exit 1
+        LOG_STEP_OUT
+    fi
+
+    if [ -d "$SRC_DIR/target/$TARGET_CODENAME/post_patches" ]; then
+        LOG_STEP_IN true "Applying device post-patches"
+        "$SRC_DIR/scripts/internal/apply_modules.sh" "$SRC_DIR/target/$TARGET_CODENAME/post_patches" || exit 1
         LOG_STEP_OUT
     fi
 

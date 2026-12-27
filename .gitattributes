@@ -7,6 +7,7 @@
 *.apk binary
 *.apex binary
 *.bin binary
+*.gz binary
 *.so binary
 *.jar binary
 *.pk8 binary
@@ -36,6 +37,7 @@ target/o1s/patches/variants/vendor/** binary
 target/p3s/patches/variants/vendor/** binary
 target/r9s/patches/vendor/vendor/** binary
 target/t2s/patches/variants/vendor/** binary
+target/timelm/installer/update-binary binary
 
 # Model containers and the SNAP executables must not undergo EOL conversion.
 *.tflite binary

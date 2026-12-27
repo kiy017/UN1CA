@@ -27,6 +27,7 @@ on:
           - beyond1lte
           - beyond2lte
           - beyondx
+          - timelm
 
 permissions:
   actions: read
@@ -79,5 +80,5 @@ jobs:
         uses: ./.github/actions/huggingface-upload
         with:
           file: ${{ steps.rom.outputs.file }}
-          platform: ${{ startsWith(matrix.target, 'beyond') && 'exynos9820' || 'sm8250' }}
+          platform: ${{ startsWith(matrix.target, 'beyond') && 'exynos9820' || (matrix.target == 'timelm' && 'lge' || 'sm8250') }}
           token: ${{ secrets.HF_TOKEN }}

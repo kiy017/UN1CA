@@ -1,0 +1,9 @@
+# DeX phone-as-touchpad needs a "sec_touchpad" input device (see sec_touchpad.c)
+service sec_touchpad /vendor/bin/sec_touchpad
+    class core
+    user system
+    group uhid
+    disabled
+
+on post-fs
+    start sec_touchpad

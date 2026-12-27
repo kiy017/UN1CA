@@ -1,0 +1,3 @@
+name=SM8250 & Android 17 / Linux 4.19 shared compatibility patches
+author=timelm-port
+description=Applies curated vendor-safe platform/sm8250 and z3q spen_remove patches required by Linux 4.19, Keymaster 4.0, ARM32 vendor HALs, and One UI 9.

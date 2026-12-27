@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <privapp-permissions package="org.lineageos.settings.device.dac">
+        <permission name="android.permission.READ_DEVICE_CONFIG"/>
+        <permission name="android.permission.INJECT_EVENTS"/>
+    </privapp-permissions>
+    <privapp-permissions package="com.lge.aisound">
+        <permission name="android.permission.READ_DEVICE_CONFIG"/>
+        <permission name="android.permission.MODIFY_AUDIO_ROUTING"/>
+    </privapp-permissions>
+</permissions>
