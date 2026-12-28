@@ -7,7 +7,45 @@ SET_PROP "system_ext" "ro.sf.lcd_density" "420"
 SET_PROP "system_ext" "ro.fastbootd.available" "true"
 
 # System properties
-SET_PROP "system" "ro.boot.em.model" "LM-V600"
+SET_PROP "system" "ro.boot.em.model" "SM-G988N"
+SET_PROP "system" "ro.csc.sales_code" "EUX"
+SET_PROP "system" "ro.csc.omcnw_code" "EUX"
+SET_PROP "system" "ro.csc.country_code" "Europe"
+SET_PROP "system" "ro.csc.countryiso_code" "GB"
+SET_PROP "system" "persist.omc.sales_code" "EUX"
+SET_PROP "system" "persist.sys.omc_support" "true"
+SET_PROP "system" "ril.official_cscver" "G988NOXM3HWH9"
+
+# Remove unconditional ro.telephony.sim_slots.count (from platform/sm8250/patches/miscs)
+# so init can gate single-SIM vs dual-SIM dynamically on ro.boot.vendor.lge.sim_num
+SET_PROP "system" "ro.telephony.sim_slots.count" --delete
+
+# Samsung Galaxy S20 Ultra 5G (z3q / SM-G988N) device identity across vendor/odm/vendor_dlkm
+# so Google Play Store & Galaxy Store recognize the device as Samsung and allow Samsung apps
+SET_PROP "vendor" "ro.product.vendor.brand" "samsung"
+SET_PROP "vendor" "ro.product.vendor.device" "z3q"
+SET_PROP "vendor" "ro.product.vendor.manufacturer" "samsung"
+SET_PROP "vendor" "ro.product.vendor.model" "SM-G988N"
+SET_PROP "vendor" "ro.product.vendor.name" "z3qksx"
+SET_PROP "vendor" "ro.vendor.build.fingerprint" "samsung/z3qksx/z3q:13/TP1A.220624.014/G988NKSU3HWH9:user/release-keys"
+SET_PROP "odm" "ro.product.odm.brand" "samsung"
+SET_PROP "odm" "ro.product.odm.device" "z3q"
+SET_PROP "odm" "ro.product.odm.manufacturer" "samsung"
+SET_PROP "odm" "ro.product.odm.model" "SM-G988N"
+SET_PROP "odm" "ro.product.odm.name" "z3qksx"
+SET_PROP "odm" "ro.odm.build.fingerprint" "samsung/z3qksx/z3q:13/TP1A.220624.014/G988NKSU3HWH9:user/release-keys"
+VENDOR_DLKM_PROP="$WORK_DIR/vendor/vendor_dlkm/etc/build.prop"
+if [ -f "$VENDOR_DLKM_PROP" ]; then
+    sed -i \
+        -e 's|^ro\.product\.vendor_dlkm\.brand=.*|ro.product.vendor_dlkm.brand=samsung|' \
+        -e 's|^ro\.product\.vendor_dlkm\.device=.*|ro.product.vendor_dlkm.device=z3q|' \
+        -e 's|^ro\.product\.vendor_dlkm\.manufacturer=.*|ro.product.vendor_dlkm.manufacturer=samsung|' \
+        -e 's|^ro\.product\.vendor_dlkm\.model=.*|ro.product.vendor_dlkm.model=SM-G988N|' \
+        -e 's|^ro\.product\.vendor_dlkm\.name=.*|ro.product.vendor_dlkm.name=z3qksx|' \
+        -e 's|^ro\.vendor_dlkm\.build\.fingerprint=.*|ro.vendor_dlkm.build.fingerprint=samsung/z3qksx/z3q:13/TP1A.220624.014/G988NKSU3HWH9:user/release-keys|' \
+        "$VENDOR_DLKM_PROP"
+fi
+unset VENDOR_DLKM_PROP
 SET_PROP "system" "dalvik.vm.heapstartsize" "16m"
 SET_PROP "system" "dalvik.vm.heapgrowthlimit" "384m"
 SET_PROP "system" "dalvik.vm.heapsize" "512m"
@@ -91,10 +129,24 @@ if [ -f "$SEC_AUDIO_POLICY" ] && ! grep -q "call_screen_mode_supported=" "$SEC_A
 fi
 
 # Create /data/system/.aasa/databases on post-fs-data (fixes SecurityPolicy Setup Wizard crash)
+# and gate dual-SIM vs single-SIM props on ro.boot.vendor.lge.sim_num
 INIT_SYSFW="$WORK_DIR/system/system/etc/init/init.sysfw.rc"
 if [ -f "$INIT_SYSFW" ] && ! grep -q "/data/system/.aasa/databases" "$INIT_SYSFW"; then
-    LOG "- Adding /data/system/.aasa/databases mkdir to init.sysfw.rc"
+    LOG "- Adding /data/system/.aasa/databases mkdir and SIM-count gating to init.sysfw.rc"
     {
+        echo ""
+        echo "on early-init && property:ro.boot.vendor.lge.sim_num=2"
+        echo "    setprop ro.multisim.simslotcount 2"
+        echo "    setprop ro.vendor.multisim.simslotcount 2"
+        echo "    setprop ro.telephony.sim_slots.count 2"
+        echo "    setprop persist.radio.multisim.config dsds"
+        echo "    setprop persist.vendor.lge.data.ltedsds 1"
+        echo ""
+        echo "on early-init && property:ro.boot.vendor.lge.sim_num=1"
+        echo "    setprop ro.multisim.simslotcount 1"
+        echo "    setprop ro.vendor.multisim.simslotcount 1"
+        echo "    setprop ro.telephony.sim_slots.count 1"
+        echo "    setprop persist.radio.multisim.config ss"
         echo ""
         echo "on post-fs-data"
         echo "    mkdir /data/system/.aasa 0770 system system"
