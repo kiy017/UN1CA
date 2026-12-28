@@ -285,6 +285,16 @@ if $TARGET_USE_AB_PARTITIONS; then
         LOG "- Compressing $p.img ($PART_SIZE bytes)"
         EVAL "gzip -1 -c \"$TMP_DIR/$p.img\" > \"$TMP_DIR/images/$p.img.gz\"" || exit 1
         rm -f "$TMP_DIR/$p.img" "$TMP_DIR/$p.map"
+
+        # Split large compressed images into 256 MiB chunks so recovery ziptool/unzip
+        # (which buffers full zip entries in RAM via ExtractToMemory) never OOM-panics.
+        GZ_SIZE="$(stat -c "%s" "$TMP_DIR/images/$p.img.gz")"
+        if [ "$GZ_SIZE" -gt 268435456 ]; then
+            LOG "- Splitting $p.img.gz ($GZ_SIZE bytes) into 256 MiB chunks"
+            EVAL "split -b 256M -d -a 2 \"$TMP_DIR/images/$p.img.gz\" \"$TMP_DIR/images/$p.img.gz.\"" || exit 1
+            rm -f "$TMP_DIR/images/$p.img.gz"
+            find "$TMP_DIR/images" -maxdepth 1 -type f -name "$p.img.gz.[0-9][0-9]" -printf "images/%f\n" | sort > "$TMP_DIR/images/$p.img.gz.chunks"
+        fi
     done
 
     if [ -n "$SUPER_GROUP_SIZE" ] && [ "$AB_TOTAL_SIZE" -gt "$SUPER_GROUP_SIZE" ]; then
