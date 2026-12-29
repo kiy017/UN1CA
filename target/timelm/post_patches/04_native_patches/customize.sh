@@ -28,3 +28,13 @@ unset PERFD_LIB
 HEX_PATCH "$WORK_DIR/system/system/bin/eris" \
     "006c696273656372696c2d636c69656e742e736f006c6962" \
     "006c6962657269735f73656372696c2e736f0000006c6962"
+
+# 6. wpa_supplicant: fix Wi-Fi 4 WPA2-PSK handshake (reason=2) without breaking WPA3-SAE
+#    a) Skip NL80211_ATTR_SAE_PWE when selected AP is non-SAE (0x130fa8: b 0x131134)
+#    b) Omit qcacld-3.0's injected RSNXE (f4 01 20) in EAPOL-Key 2/4 when sm->ap_rsnxe == NULL (0x2dfcd4)
+HEX_PATCH "$WORK_DIR/vendor/bin/hw/wpa_supplicant" \
+    "a88a40b91f850672a1000054a88e40b9e98706321f01096a000c0054" \
+    "a88a40b91f850672a100005463000014e98706321f01096a000c0054"
+HEX_PATCH "$WORK_DIR/vendor/bin/hw/wpa_supplicant" \
+    "390100b461ea42f9e10000b4080317ebc002178be333889a" \
+    "390100b461fa42f9e10000b461ea42f9c002178b030317cb"
