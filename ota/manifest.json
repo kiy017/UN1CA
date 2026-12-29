@@ -82,55 +82,55 @@
       "incremental": 0
     },
     {
-      "datetime": 1798377067,
+      "datetime": 1798481419,
       "device": "beyond0lte",
-      "filename": "UN1CA_3.2.1-9c5d91b_20261227_beyond0lte-sign.zip",
-      "id": "504c1a1ee6d8e4576ae2aacc90b62c6fe70dac3c74feb81b2ac75930a0f69fd1",
+      "filename": "UN1CA_3.2.1-f43530c_20261228_beyond0lte-sign.zip",
+      "id": "b5e485c062d47bdb1576cc7b7650198a2db01399afc2950001bd17c01ab25f6a",
       "patch": "2026-12-05",
-      "size": 6874401198,
+      "size": 6993824407,
       "urls": [
-        "https://huggingface.co/gorhanhee/un1ca-exynos9820/resolve/main/UN1CA_3.2.1-9c5d91b_20261227_beyond0lte-sign.zip"
+        "https://huggingface.co/gorhanhee/un1ca-exynos9820/resolve/main/UN1CA_3.2.1-f43530c_20261228_beyond0lte-sign.zip"
       ],
-      "version": "3.2.1-9c5d91b",
+      "version": "3.2.1-f43530c",
       "incremental": 0
     },
     {
-      "datetime": 1798376609,
+      "datetime": 1798481541,
       "device": "beyond1lte",
-      "filename": "UN1CA_3.2.1-9c5d91b_20261227_beyond1lte-sign.zip",
-      "id": "3aa30a27e76fb42d97bd8673ff2ede0e1c680705dd6fe0011a8eb653a7e20896",
+      "filename": "UN1CA_3.2.1-f43530c_20261228_beyond1lte-sign.zip",
+      "id": "c04a14782b7329c716c8ac81ae2bd5eda4894030b59f94dac5ef65c2e8a2a79a",
       "patch": "2026-12-05",
-      "size": 7235001401,
+      "size": 7355501279,
       "urls": [
-        "https://huggingface.co/gorhanhee/un1ca-exynos9820/resolve/main/UN1CA_3.2.1-9c5d91b_20261227_beyond1lte-sign.zip"
+        "https://huggingface.co/gorhanhee/un1ca-exynos9820/resolve/main/UN1CA_3.2.1-f43530c_20261228_beyond1lte-sign.zip"
       ],
-      "version": "3.2.1-9c5d91b",
+      "version": "3.2.1-f43530c",
       "incremental": 0
     },
     {
-      "datetime": 1798376695,
+      "datetime": 1798481482,
       "device": "beyond2lte",
-      "filename": "UN1CA_3.2.1-9c5d91b_20261227_beyond2lte-sign.zip",
-      "id": "6ccaa3b0f558f98fdcc43494d0e4eeffd09b0508f139f45f345151295339d600",
+      "filename": "UN1CA_3.2.1-f43530c_20261228_beyond2lte-sign.zip",
+      "id": "15c466d8c20330bbbe787ea8748d051d6caea4ebcc9aba7d5409d68f2a27e9e2",
       "patch": "2026-12-05",
-      "size": 7253501802,
+      "size": 7374018123,
       "urls": [
-        "https://huggingface.co/gorhanhee/un1ca-exynos9820/resolve/main/UN1CA_3.2.1-9c5d91b_20261227_beyond2lte-sign.zip"
+        "https://huggingface.co/gorhanhee/un1ca-exynos9820/resolve/main/UN1CA_3.2.1-f43530c_20261228_beyond2lte-sign.zip"
       ],
-      "version": "3.2.1-9c5d91b",
+      "version": "3.2.1-f43530c",
       "incremental": 0
     },
     {
-      "datetime": 1798376651,
+      "datetime": 1798481486,
       "device": "beyondx",
-      "filename": "UN1CA_3.2.1-9c5d91b_20261227_beyondx-sign.zip",
-      "id": "ec262d48ed0db6b031841a7e209966945253b3a88b62b9f83c6b5ff3c5bbfc98",
+      "filename": "UN1CA_3.2.1-f43530c_20261228_beyondx-sign.zip",
+      "id": "18114cb95777fbf49a301437dee17de0275e3b8784a2b4a116fa970d95964fde",
       "patch": "2026-12-05",
-      "size": 7236922385,
+      "size": 7356304158,
       "urls": [
-        "https://huggingface.co/gorhanhee/un1ca-exynos9820/resolve/main/UN1CA_3.2.1-9c5d91b_20261227_beyondx-sign.zip"
+        "https://huggingface.co/gorhanhee/un1ca-exynos9820/resolve/main/UN1CA_3.2.1-f43530c_20261228_beyondx-sign.zip"
       ],
-      "version": "3.2.1-9c5d91b",
+      "version": "3.2.1-f43530c",
       "incremental": 0
     }
   ]
