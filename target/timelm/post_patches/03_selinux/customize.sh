@@ -38,5 +38,9 @@ if [ -f "$SEXT_PROP" ] && ! grep -q "^persist\.sys\.sec_subid" "$SEXT_PROP"; the
     LOG "- Labeling persist.sys.sec_subid in system_ext_property_contexts"
     echo "persist.sys.sec_subid u:object_r:radio_prop:s0 exact string" >> "$SEXT_PROP"
 fi
+if [ -f "$SEXT_PROP" ] && ! grep -q "^sys\.timelm\.torch_level" "$SEXT_PROP"; then
+    LOG "- Labeling sys.timelm.torch_level in system_ext_property_contexts"
+    echo "sys.timelm.torch_level u:object_r:aod_prop:s0 exact string" >> "$SEXT_PROP"
+fi
 
 unset CIL_202604 SEAPP PLAT_CIL SEXT_PROP

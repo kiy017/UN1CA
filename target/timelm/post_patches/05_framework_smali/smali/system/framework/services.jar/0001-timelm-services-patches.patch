@@ -434,7 +434,7 @@ new file mode 100644
 index 0000000..b53c853
 --- /dev/null
 +++ b/smali/com/android/server/health/HealthServiceWrapperAidl$AospHealthCallback.smali
-@@ -0,0 +1,177 @@
+@@ -0,0 +1,235 @@
 +.class public final Lcom/android/server/health/HealthServiceWrapperAidl$AospHealthCallback;
 +.super Landroid/os/Binder;
 +.source "AospHealthCallback.java"
@@ -448,6 +448,47 @@ index 0000000..b53c853
 +
 +
 +# direct methods
++.method private static isHighSpeedCharger()Z
++    .locals 3
++
++    :try_start_0
++    new-instance v0, Ljava/io/File;
++
++    const-string v1, "/sys/devices/platform/lge-unified-nodes/charger_highspeed"
++
++    invoke-direct {v0, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
++
++    const/16 v1, 0x10
++
++    const/4 v2, 0x0
++
++    invoke-static {v0, v1, v2}, Landroid/os/FileUtils;->readTextFile(Ljava/io/File;ILjava/lang/String;)Ljava/lang/String;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_0
++
++    invoke-virtual {v0}, Ljava/lang/String;->trim()Ljava/lang/String;
++
++    move-result-object v0
++
++    const-string v1, "1"
++
++    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    return v0
++
++    :catch_0
++    :cond_0
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
 +.method public constructor <init>(Lcom/android/server/health/HealthServiceWrapperAidl;)V
 +    .locals 1
 +
@@ -563,6 +604,23 @@ index 0000000..b53c853
 +
 +    if-eqz v2, :cond_5
 +
++    invoke-static {}, Lcom/android/server/health/HealthServiceWrapperAidl$AospHealthCallback;->isHighSpeedCharger()Z
++
++    move-result v2
++
++    if-eqz v2, :cond_ac_normal
++
++    const/16 v2, 0x16
++
++    const/4 v3, 0x1
++
++    iput v3, v1, Lvendor/samsung/hardware/health/SehHealthInfo;->batteryHighVoltageCharger:I
++
++    iput v3, v1, Lvendor/samsung/hardware/health/SehHealthInfo;->batteryChargeType:I
++
++    goto :goto_0
++
++    :cond_ac_normal
 +    const/4 v2, 0x3
 +
 +    goto :goto_0

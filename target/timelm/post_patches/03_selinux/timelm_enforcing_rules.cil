@@ -412,3 +412,7 @@
 (allow system_app cgroup (dir (search)))
 (allow system_server binderfs_logs_transactions (file (read)))
 (allow system_server dumplog_data_file (dir (create)))
+(genfscon sysfs "/devices/platform/lge-unified-nodes" (u object_r sysfs_veneer ((s0) (s0))))
+(allow init sysfs_veneer (file (open write)))
+(allow system_server sysfs_veneer (dir (search)))
+(allow system_server sysfs_veneer (file (open read getattr)))

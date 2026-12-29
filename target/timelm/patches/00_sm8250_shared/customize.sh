@@ -37,6 +37,11 @@ SHARED_SM8250_PATCHES=(
     "platform/sm8250/patches/sendhelp_cn_map"
     "platform/sm8250/patches/uicc_apps_enabled"
     "platform/sm8250/patches/uicc_oem_guard"
+    # SM8250 OMX / DRM / Smart View compatibility (does not affect Codec2 recording)
+    "platform/sm8250/patches/stagefright_cmdline_fix"
+    "platform/sm8250/patches/media_secure_input"
+    "platform/sm8250/patches/media_surface_compat"
+    "platform/sm8250/patches/wfd_smartview_fix"
     # Remove S-Pen stack inherited from S24 Ultra source
     "target/z3q/patches/spen_remove"
 )
