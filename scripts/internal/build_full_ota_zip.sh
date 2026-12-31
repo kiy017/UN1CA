@@ -256,18 +256,29 @@ TARGET_USE_AB_PARTITIONS="$(grep "^use_ab_partitions" <<< "$BUILD_INFO" | cut -d
 [ -z "$TARGET_USE_AB_PARTITIONS" ] && TARGET_USE_AB_PARTITIONS="false"
 
 if $TARGET_USE_AB_PARTITIONS; then
-    if [ ! -f "$SRC_DIR/target/$TARGET_CODENAME/installer/update-binary" ]; then
-        LOGE "A/B target requires target/$TARGET_CODENAME/installer/update-binary"
-        exit 1
+    DG_DIR="$TOOLS_DIR/delta_generator"
+    DG_BIN="$DG_DIR/delta_generator_x86_64"
+    if [ ! -x "$DG_BIN" ]; then
+        LOG "- Fetching delta_generator host tool"
+        rm -rf "$DG_DIR"
+        mkdir -p "$DG_DIR"
+        EVAL "git init -q \"$DG_DIR\"" || exit 1
+        EVAL "git -C \"$DG_DIR\" remote add origin https://github.com/snowwolf725/Payload_Repack_Tool.git" || exit 1
+        EVAL "git -C \"$DG_DIR\" sparse-checkout set --no-cone /bin" || exit 1
+        EVAL "git -C \"$DG_DIR\" fetch -q --depth=1 origin 1f2d0353a7ae077bbe89fac604057b3c327e9ce9" || exit 1
+        EVAL "git -C \"$DG_DIR\" checkout -q FETCH_HEAD" || exit 1
+        mv -f "$DG_DIR/bin/"* "$DG_DIR/"
+        rm -rf "${DG_DIR:?}/.git" "${DG_DIR:?}/bin"
+        chmod +x "$DG_BIN"
     fi
 
-    cp -a "$SRC_DIR/target/$TARGET_CODENAME/installer/update-binary" "$TMP_DIR/META-INF/com/google/android/update-binary"
-    mkdir -p "$TMP_DIR/images"
-
-    AB_PARTS=""
+    AB_DYN_PARTS=""
+    AB_PART_NAMES=""
+    AB_PART_FILES=""
     AB_TOTAL_SIZE=0
     SUPER_GROUP_NAME="$(grep "^super_partition_group" <<< "$BUILD_INFO" | cut -d "=" -f 2 -s)"
     SUPER_GROUP_SIZE="$(grep "^super_${SUPER_GROUP_NAME}_group_size" <<< "$BUILD_INFO" | cut -d "=" -f 2 -s)"
+    AB_TIMESTAMP="$(grep "^build_date" <<< "$BUILD_INFO" | cut -d "=" -f 2 -s)"
 
     for p in $PARTITIONS_LIST; do
         [ ! -f "$TMP_DIR/$p.img" ] && continue
@@ -280,21 +291,10 @@ if $TARGET_USE_AB_PARTITIONS; then
 
         PART_SIZE="$(stat -c "%s" "$TMP_DIR/$p.img")"
         AB_TOTAL_SIZE=$((AB_TOTAL_SIZE + PART_SIZE))
-        AB_PARTS+="${AB_PARTS:+ }${p}:${PART_SIZE}"
-
-        LOG "- Compressing $p.img ($PART_SIZE bytes)"
-        EVAL "gzip -1 -c \"$TMP_DIR/$p.img\" > \"$TMP_DIR/images/$p.img.gz\"" || exit 1
-        rm -f "$TMP_DIR/$p.img" "$TMP_DIR/$p.map"
-
-        # Split large compressed images into 256 MiB chunks so recovery ziptool/unzip
-        # (which buffers full zip entries in RAM via ExtractToMemory) never OOM-panics.
-        GZ_SIZE="$(stat -c "%s" "$TMP_DIR/images/$p.img.gz")"
-        if [ "$GZ_SIZE" -gt 268435456 ]; then
-            LOG "- Splitting $p.img.gz ($GZ_SIZE bytes) into 256 MiB chunks"
-            EVAL "split -b 256M -d -a 2 \"$TMP_DIR/images/$p.img.gz\" \"$TMP_DIR/images/$p.img.gz.\"" || exit 1
-            rm -f "$TMP_DIR/images/$p.img.gz"
-            find "$TMP_DIR/images" -maxdepth 1 -type f -name "$p.img.gz.[0-9][0-9]" -printf "images/%f\n" | sort > "$TMP_DIR/images/$p.img.gz.chunks"
-        fi
+        AB_DYN_PARTS+="${AB_DYN_PARTS:+ }${p}"
+        AB_PART_NAMES+="${AB_PART_NAMES:+:}${p}"
+        AB_PART_FILES+="${AB_PART_FILES:+:}${TMP_DIR}/${p}.img"
+        rm -f "$TMP_DIR/$p.map"
     done
 
     if [ -n "$SUPER_GROUP_SIZE" ] && [ "$AB_TOTAL_SIZE" -gt "$SUPER_GROUP_SIZE" ]; then
@@ -304,42 +304,74 @@ if $TARGET_USE_AB_PARTITIONS; then
 
     for b in boot $KERNEL_BINS; do
         [ ! -f "$TMP_DIR/$b.img" ] && continue
-        LOG "- Compressing $b.img"
-        EVAL "gzip -1 -c \"$TMP_DIR/$b.img\" > \"$TMP_DIR/images/$b.img.gz\"" || exit 1
-        rm -f "$TMP_DIR/$b.img"
+        AB_PART_NAMES+="${AB_PART_NAMES:+:}${b}"
+        AB_PART_FILES+="${AB_PART_FILES:+:}${TMP_DIR}/${b}.img"
     done
 
-    LOG "- Updating A/B update-binary partition table ($AB_PARTS)"
-    python3 -c '
-import re, sys
-path, parts = sys.argv[1], sys.argv[2]
-data = open(path, "rb").read()
-updated, count = re.subn(rb"(?m)^PARTS=\"[^\"]*\"", f"PARTS=\"{parts}\"".encode(), data, count=1)
-if count != 1:
-    raise SystemExit("Failed to update PARTS in update-binary")
-open(path, "wb").write(updated)
-' "$TMP_DIR/META-INF/com/google/android/update-binary" "$AB_PARTS" || exit 1
+    {
+        echo "super_partition_groups=$SUPER_GROUP_NAME"
+        echo "super_${SUPER_GROUP_NAME}_group_size=$SUPER_GROUP_SIZE"
+        echo "super_${SUPER_GROUP_NAME}_partition_list=$AB_DYN_PARTS"
+    } > "$TMP_DIR/dynamic_partitions_info.txt"
+
+    LOG "- Generating A/B payload.bin ($AB_PART_NAMES)"
+    EVAL "LD_LIBRARY_PATH=\"$DG_DIR\" \"$DG_BIN\" \
+        --major_version=2 \
+        --minor_version=0 \
+        --out_file=\"$TMP_DIR/unsigned_payload.bin\" \
+        --partition_names=\"$AB_PART_NAMES\" \
+        --new_partitions=\"$AB_PART_FILES\" \
+        --dynamic_partition_info_file=\"$TMP_DIR/dynamic_partitions_info.txt\" \
+        --max_timestamp=\"$AB_TIMESTAMP\"" || exit 1
+
+    # Free raw partition images immediately before signing/zipping
+    for p in $PARTITIONS_LIST boot $KERNEL_BINS; do
+        rm -f "$TMP_DIR/$p.img"
+    done
+    rm -f "$TMP_DIR/dynamic_partitions_info.txt"
+
+    LOG "- Signing A/B payload.bin"
+    if openssl pkcs8 -inform DER -nocrypt -in "$PRIVATE_KEY_PATH" -out "$TMP_DIR/ota_key.pem" 2>/dev/null; then
+        :
+    else
+        cp "$PRIVATE_KEY_PATH" "$TMP_DIR/ota_key.pem"
+    fi
+    KEY_BITS="$(openssl pkey -in "$TMP_DIR/ota_key.pem" -text -noout | sed -n 's/.*(\([0-9]*\) bit.*/\1/p' | head -n 1)"
+    SIG_SIZE=$((KEY_BITS / 8))
+
+    EVAL "LD_LIBRARY_PATH=\"$DG_DIR\" \"$DG_BIN\" \
+        --in_file=\"$TMP_DIR/unsigned_payload.bin\" \
+        --signature_size=\"$SIG_SIZE\" \
+        --out_metadata_hash_file=\"$TMP_DIR/meta_hash.bin\" \
+        --out_hash_file=\"$TMP_DIR/payload_hash.bin\"" || exit 1
+
+    EVAL "openssl pkeyutl -sign -inkey \"$TMP_DIR/ota_key.pem\" -pkeyopt digest:sha256 -in \"$TMP_DIR/meta_hash.bin\" -out \"$TMP_DIR/meta_sig.bin\"" || exit 1
+    EVAL "openssl pkeyutl -sign -inkey \"$TMP_DIR/ota_key.pem\" -pkeyopt digest:sha256 -in \"$TMP_DIR/payload_hash.bin\" -out \"$TMP_DIR/payload_sig.bin\"" || exit 1
+
+    EVAL "LD_LIBRARY_PATH=\"$DG_DIR\" \"$DG_BIN\" \
+        --in_file=\"$TMP_DIR/unsigned_payload.bin\" \
+        --out_file=\"$TMP_DIR/payload.bin\" \
+        --signature_size=\"$SIG_SIZE\" \
+        --metadata_signature_file=\"$TMP_DIR/meta_sig.bin\" \
+        --payload_signature_file=\"$TMP_DIR/payload_sig.bin\"" || exit 1
+
+    EVAL "LD_LIBRARY_PATH=\"$DG_DIR\" \"$DG_BIN\" \
+        --in_file=\"$TMP_DIR/payload.bin\" \
+        --properties_file=\"$TMP_DIR/payload_properties.txt\"" || exit 1
+
+    rm -f "$TMP_DIR/unsigned_payload.bin" "$TMP_DIR/ota_key.pem" \
+        "$TMP_DIR/meta_hash.bin" "$TMP_DIR/payload_hash.bin" \
+        "$TMP_DIR/meta_sig.bin" "$TMP_DIR/payload_sig.bin"
 
     LOG "- Generating build_info.txt"
     PRINT_BUILD_INFO "$BUILD_INFO" > "$TMP_DIR/build_info.txt" || exit 1
 
     LOG "- Generating OTA metadata"
     GENERATE_OTA_METADATA
+    sed -i 's/^ota-type=BLOCK$/ota-type=AB/' "$TMP_DIR/META-INF/com/android/metadata"
+    rm -f "$TMP_DIR/META-INF/com/android/metadata.pb"
 
-    if [ -d "$SRC_DIR/target/$TARGET_CODENAME/installer/root" ]; then
-        LOG "- Copying target custom install files"
-        EVAL "cp -a \"$SRC_DIR/target/$TARGET_CODENAME/installer/root/\"* \"$TMP_DIR\"" || exit 1
-    fi
-
-    if [ -f "$SRC_DIR/target/$TARGET_CODENAME/installer/customize.sh" ]; then
-        LOG_STEP_IN "- Running target custom install script"
-        (
-        . "$SRC_DIR/target/$TARGET_CODENAME/installer/customize.sh"
-        ) || exit 1
-        LOG_STEP_OUT
-    fi
-
-    LOG "- Creating A/B flashable zip"
+    LOG "- Creating A/B OTA zip (STORE)"
     EVAL "rm -f \"$TMP_DIR/rom.zip\"" || exit 1
     EVAL "cd \"$TMP_DIR\" && 7z a -tzip -mx=0 -mmt=$(nproc) \"$TMP_DIR/rom.zip\" -r * -x!rom.zip" || exit 1
 

@@ -416,3 +416,12 @@
 (allow init sysfs_veneer (file (open write)))
 (allow system_server sysfs_veneer (dir (search)))
 (allow system_server sysfs_veneer (file (open read getattr)))
+
+; A/B seamless OTA: ChoiDujour (system_app) <-> update_engine binder & package access
+(allow system_app update_engine_service (service_manager (find)))
+(allow system_app update_engine (binder (call transfer)))
+(allow update_engine system_app (binder (call transfer)))
+(allow update_engine system_app_data_file (dir (search)))
+(allow update_engine system_app_data_file (file (read getattr open)))
+(allow update_engine media_rw_data_file (dir (search)))
+(allow update_engine media_rw_data_file (file (read getattr open)))

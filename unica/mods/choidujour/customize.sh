@@ -29,6 +29,10 @@ APPLY_PATCH "system" "system/priv-app/ChoiDujour/ChoiDujour.apk" \
     "$MODPATH/ChoiDujour.apk/0004-Handle-empty-OTA-lists.patch"
 APPLY_PATCH "system" "system/priv-app/ChoiDujour/ChoiDujour.apk" \
     "$MODPATH/ChoiDujour.apk/0005-Register-OTA-installation-in-the-bootloader-message.patch" || return 1
+if ${TARGET_USE_AB_PARTITIONS:-false}; then
+    APPLY_PATCH "system" "system/priv-app/ChoiDujour/ChoiDujour.apk" \
+        "$MODPATH/ChoiDujour.apk/0006-Use-UpdateEngine-for-AB-OTA.patch" || return 1
+fi
 
 # uncrypt's realpath(userdata) needs getattr before it can create block.map.
 CHOIDUJOUR_SEPOLICY="$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil"

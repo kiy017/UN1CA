@@ -13,6 +13,13 @@ ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/etc/solution_config.xml" 0 0 64
 ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/etc/default-permissions/default-permissions-timelm.xml" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/etc/init/init.timelm.usb.rc" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/etc/init/init.timelm.sim.rc" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/etc/init/update_engine.rc" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/bin/update_engine" 0 2000 755 "u:object_r:update_engine_exec:s0"
+ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/bin/update_engine_client" 0 2000 755 "u:object_r:system_file:s0"
+SET_METADATA "system" "system/lib64/update_engine" 0 0 755 "u:object_r:system_lib_file:s0"
+while IFS= read -r lib; do
+    ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/lib64/update_engine/$(basename "$lib")" 0 0 644 "u:object_r:system_lib_file:s0"
+done < <(find "$PREBUILT_DIR/system/lib64/update_engine" -maxdepth 1 -type f -name "*.so" | sort)
 ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/etc/permissions/com.lge.camerasolution.xml" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/etc/permissions/privapp-permissions-lge-audio.xml" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$PREBUILT_DIR" "system" "system/etc/sysconfig/lge_camera_hiddenapi_whitelist.xml" 0 0 644 "u:object_r:system_file:s0"
