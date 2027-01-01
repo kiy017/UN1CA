@@ -239,9 +239,6 @@ else
     LOG "- Extracting target files"
     EVAL "unzip -o \"$TARGET_ZIP\" -d \"$TMP_DIR\"" || exit 1
 fi
-mkdir -p "$TMP_DIR/META-INF/com/google/android"
-cp -a "$SRC_DIR/prebuilts/bootable/deprecated-ota/updater" "$TMP_DIR/META-INF/com/google/android/update-binary"
-
 BUILD_INFO="$(cat "$TMP_DIR/build_info.txt")"
 rm -f "$TMP_DIR/build_info.txt"
 
@@ -278,7 +275,6 @@ if $TARGET_USE_AB_PARTITIONS; then
     AB_TOTAL_SIZE=0
     SUPER_GROUP_NAME="$(grep "^super_partition_group" <<< "$BUILD_INFO" | cut -d "=" -f 2 -s)"
     SUPER_GROUP_SIZE="$(grep "^super_${SUPER_GROUP_NAME}_group_size" <<< "$BUILD_INFO" | cut -d "=" -f 2 -s)"
-    AB_TIMESTAMP="$(grep "^build_date" <<< "$BUILD_INFO" | cut -d "=" -f 2 -s)"
 
     for p in $PARTITIONS_LIST; do
         [ ! -f "$TMP_DIR/$p.img" ] && continue
@@ -321,8 +317,7 @@ if $TARGET_USE_AB_PARTITIONS; then
         --out_file=\"$TMP_DIR/unsigned_payload.bin\" \
         --partition_names=\"$AB_PART_NAMES\" \
         --new_partitions=\"$AB_PART_FILES\" \
-        --dynamic_partition_info_file=\"$TMP_DIR/dynamic_partitions_info.txt\" \
-        --max_timestamp=\"$AB_TIMESTAMP\"" || exit 1
+        --dynamic_partition_info_file=\"$TMP_DIR/dynamic_partitions_info.txt\"" || exit 1
 
     # Free raw partition images immediately before signing/zipping
     for p in $PARTITIONS_LIST boot $KERNEL_BINS; do
@@ -377,7 +372,7 @@ if $TARGET_USE_AB_PARTITIONS; then
 
     if ! $DEBUG || $ROM_IS_OFFICIAL || ${ROM_OTA_ENABLED:-false}; then
         LOG "- Signing zip"
-        EVAL "signapk -w \"$PUBLIC_KEY_PATH\" \"$PRIVATE_KEY_PATH\" \"$TMP_DIR/rom.zip\" \"$OUTPUT_FILE\"" || exit 1
+        EVAL "signapk -w -a 4096 \"$PUBLIC_KEY_PATH\" \"$PRIVATE_KEY_PATH\" \"$TMP_DIR/rom.zip\" \"$OUTPUT_FILE\"" || exit 1
         rm -f "$TMP_DIR/rom.zip"
     else
         mv -f "$TMP_DIR/rom.zip" "$OUTPUT_FILE"
@@ -385,6 +380,9 @@ if $TARGET_USE_AB_PARTITIONS; then
 
     exit 0
 fi
+
+mkdir -p "$TMP_DIR/META-INF/com/google/android"
+cp -a "$SRC_DIR/prebuilts/bootable/deprecated-ota/updater" "$TMP_DIR/META-INF/com/google/android/update-binary"
 
 if $TARGET_USE_DYNAMIC_PARTITIONS; then
     LOG "- Generating dynamic_partitions_op_list"

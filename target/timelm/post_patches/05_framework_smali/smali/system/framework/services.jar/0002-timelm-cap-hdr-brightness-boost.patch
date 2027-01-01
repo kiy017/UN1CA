@@ -1,0 +1,19 @@
+--- a/smali/com/android/server/display/brightness/clamper/HdrBrightnessModifier.smali
++++ b/smali/com/android/server/display/brightness/clamper/HdrBrightnessModifier.smali
+@@ -771,6 +771,16 @@
+ 
+     move-result p1
+ 
++    iget v0, p2, Lcom/android/server/display/DisplayBrightnessState$Builder;->mBrightness:F
++
++    const v4, 0x3e99999a    # 0.3f
++
++    add-float/2addr v0, v4
++
++    invoke-static {p1, v0}, Ljava/lang/Math;->min(FF)F
++
++    move-result p1
++
+     iput p1, p2, Lcom/android/server/display/DisplayBrightnessState$Builder;->mHdrBrightness:F
+ 
+     iget v0, p0, Lcom/android/server/display/brightness/clamper/HdrBrightnessModifier;->mTransitionRate:F
