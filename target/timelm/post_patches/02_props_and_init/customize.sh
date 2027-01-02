@@ -16,6 +16,15 @@ SET_PROP "system" "persist.omc.sales_code" "EUX"
 SET_PROP "system" "persist.sys.omc_support" "true"
 SET_PROP "system" "ril.official_cscver" "G988NOXM3HWH9"
 
+# Always enable ADB on clean flash / boot (init.qcom.usb.rc propagates persist.vendor.usb.config -> persist.sys.usb.config & sys.usb.config)
+SET_PROP "system" "persist.sys.usb.config" "adb"
+SET_PROP "product" "persist.sys.usb.config" "adb"
+SET_PROP "vendor" "persist.sys.usb.config" "adb"
+SET_PROP "vendor" "persist.vendor.usb.config" "adb"
+SET_PROP "odm" "persist.sys.usb.config" "adb"
+SET_PROP "system" "ro.adb.secure" "0"
+SET_PROP "vendor" "ro.adb.secure" "0"
+
 # Remove unconditional ro.telephony.sim_slots.count (from platform/sm8250/patches/miscs)
 # so init can gate single-SIM vs dual-SIM dynamically on ro.boot.vendor.lge.sim_num
 SET_PROP "system" "ro.telephony.sim_slots.count" --delete
